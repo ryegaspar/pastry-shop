@@ -29,6 +29,25 @@ test('the sign-in page renders, carrying a one-shot status', function (): void {
 		->assertInertia(fn(AssertableInertia $page) => $page->where('status', null));
 });
 
+test('outside production the sign-in page lists every admin for quick sign-in', function (): void {
+	Admin::factory()->create(['name' => 'Zed', 'email' => 'zed@example.com']);
+	Admin::factory()->create(['name' => 'Amy', 'email' => 'amy@example.com']);
+
+	get(route('admin.login'))
+		->assertInertia(fn(AssertableInertia $page) => $page->where('testAccounts', [
+			['name' => 'Amy', 'email' => 'amy@example.com'],
+			['name' => 'Zed', 'email' => 'zed@example.com'],
+		]));
+});
+
+test('in production the sign-in page lists no admins', function (): void {
+	Admin::factory()->create();
+	app()['env'] = 'production';
+
+	get(route('admin.login'))
+		->assertInertia(fn(AssertableInertia $page) => $page->where('testAccounts', null));
+});
+
 test('an admin signs in and is sent to the dashboard', function (): void {
 	$admin = Admin::factory()->create();
 

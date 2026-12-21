@@ -101,10 +101,14 @@ class FortifyServiceProvider extends ServiceProvider
 
 	private function registerViews(): void
 	{
-		Fortify::loginView(fn(Request $request): Response => Inertia::render(
-			$request->isAdmin() ? 'Admin/Auth/Login' : 'Public/Auth/Login',
-			['status' => $request->session()->pull('status')]
-		));
+		Fortify::loginView(fn(Request $request): Response => $request->isAdmin()
+			? Inertia::render('Admin/Auth/Login', [
+				'status'       => $request->session()->pull('status'),
+				'testAccounts' => $this->adminTestAccounts(),
+			])
+			: Inertia::render('Public/Auth/Login', [
+				'status' => $request->session()->pull('status'),
+			]));
 
 		Fortify::registerView(fn(): Response => Inertia::render('Public/Auth/Register'));
 
@@ -125,6 +129,26 @@ class FortifyServiceProvider extends ServiceProvider
 		Fortify::verifyEmailView(fn(Request $request): Response => Inertia::render('Public/Auth/VerifyEmail', [
 			'linkSent' => $request->session()->pull('status') === Fortify::VERIFICATION_LINK_SENT,
 		]));
+	}
+
+	/**
+	 * Every admin, for the quick sign-in dropdown on the admin login page. Outside production only:
+	 * the list exposes every admin's email, and the dropdown signs in with the seeders' and factory's
+	 * shared password.
+	 *
+	 * @return list<array{name: string, email: string}>|null
+	 */
+	private function adminTestAccounts(): ?array
+	{
+		if (app()->isProduction()) {
+			return null;
+		}
+
+		return Admin::query()
+			->orderBy('name')
+			->get(['name', 'email'])
+			->map(fn(Admin $admin): array => ['name' => $admin->name, 'email' => $admin->email])
+			->all();
 	}
 
 	private function registerActions(): void

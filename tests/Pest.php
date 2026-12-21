@@ -21,6 +21,12 @@ foreach (glob(__DIR__ . '/Helpers/*.php') as $helpers) {
 pest()->extend(Tests\TestCase::class)
 	->use(RefreshDatabase::class)
 	->beforeEach(function (): void {
+		/*
+		 * Laravel pads every failed sign-in and password-reset call to at least 200 ms so response
+		 * time can't reveal whether an account exists. Tests that fail sign-ins on purpose (the
+		 * throttle tests) would spend most of the suite's time asleep, so the padding is off here.
+		 */
+		config(['auth.timebox_duration' => 0]);
 		fakeHaveIBeenPwned();
 	})
 	->in('Feature', 'Unit');

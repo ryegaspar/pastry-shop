@@ -8,13 +8,23 @@ import Checkbox from 'primevue/checkbox'
 import InputError from '@/Components/Form/InputError.vue'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
+import Select from 'primevue/select'
 import { request } from '@/routes/admin/password'
 import { store } from '@/routes/admin/login'
 import { useForm } from '@ryegaspar/wirevue'
 
-/* From `Fortify::loginView()` in FortifyServiceProvider, for the admin host. */
+export type TestAccount = {
+	name: string
+	email: string
+}
+
+/*
+ * From `Fortify::loginView()` in FortifyServiceProvider, for the admin host. `testAccounts` is null
+ * in production, which hides the quick sign-in dropdown.
+ */
 defineProps<{
 	status: string | null
+	testAccounts: TestAccount[] | null
 }>()
 
 const form = useForm({
@@ -35,6 +45,17 @@ function submit(): void {
 		.onFinally(() => {
 			form.password = ''
 		})
+}
+
+/* Seeded and factory-made admins all share the password `password` (see AdminFactory). */
+function signInAs(email: string | null): void {
+	if (!email) {
+		return
+	}
+
+	form.email = email
+	form.password = 'password'
+	submit()
 }
 </script>
 
@@ -103,6 +124,25 @@ function submit(): void {
 					label="Sign in"
 					:loading="form.processing"
 			/>
+
+			<Select v-if="testAccounts"
+					:options="testAccounts"
+					option-label="name"
+					option-value="email"
+					placeholder="Sign in as a test account"
+					aria-label="Sign in as a test account"
+					:disabled="form.processing"
+					filter
+					fluid
+					@update:model-value="signInAs"
+			>
+				<template #option="{ option }">
+					<div class="flex flex-col">
+						<span>{{ option.name }}</span>
+						<span class="text-xs opacity-70">{{ option.email }}</span>
+					</div>
+				</template>
+			</Select>
 		</form>
 	</AuthenticationCard>
 </template>
