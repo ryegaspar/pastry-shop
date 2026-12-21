@@ -1,16 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Laravel\Fortify\Features;
 
+/**
+ * Replaces the empty TestCase `laravel new` writes.
+ */
 abstract class TestCase extends BaseTestCase
 {
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
-    {
-        if (! Features::enabled($feature)) {
-            $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
-        }
-    }
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		/*
+		 * An Inertia page render otherwise needs public/build/manifest.json: it passes locally,
+		 * where a build exists, and fails in CI with "Vite manifest not found".
+		 */
+		$this->withoutVite();
+	}
 }

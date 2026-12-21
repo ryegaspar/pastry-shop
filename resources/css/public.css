@@ -1,0 +1,28 @@
+/*
+ * The public area's stylesheet. Deliberately not app.css: that one carries the admin shell, none
+ * of which the public pages render.
+ *
+ * Same layer order as app.css, for the same reason: PrimeVue after Tailwind's preflight, before
+ * its utilities. The matching `cssLayer` option is in resources/js/publicApp.ts.
+ */
+@layer theme, base, primevue, components, utilities;
+
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+/* See app.css: imported into `base` because publicApp.ts sets `autoAddCss = false`. */
+@import '@fortawesome/fontawesome-svg-core/styles.css' layer(base);
+
+/* `dark:` follows the `.app-dark` class on <html> (PrimeVue's darkModeSelector), not the OS. */
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+@layer base {
+	body {
+		background: var(--p-surface-0);
+		color: var(--p-text-color);
+	}
+
+	.app-dark body {
+		background: var(--p-surface-950);
+	}
+}

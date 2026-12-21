@@ -1,11 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Controllers\RefreshCsrfToken;
+use App\Http\Controllers\RobotsController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+/*
+ * Routes that answer on every host, outside the area groups in bootstrap/app.php. Replaces the
+ * `welcome` route `laravel new` writes here.
+ *
+ * robots.txt sits at the same path on every host and the controller answers for whichever host
+ * asked. The CSRF refresh is called by resources/js/bootstrap.ts on a 419, from either area.
+ */
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
-});
+Route::get('robots.txt', RobotsController::class)->name('robots');
 
-require __DIR__.'/settings.php';
+Route::get('csrf-token', RefreshCsrfToken::class)->name('csrf-token');

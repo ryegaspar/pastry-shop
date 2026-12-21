@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Admin\Web\DashboardController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * The admin area. Registered in bootstrap/app.php under `->domain(adminUrl())` and
+ * `->name('admin.')`, with PreventSearchIndexing on the whole group, so nothing here writes the
+ * host, the `admin.` prefix or the noindex header itself.
+ *
+ * Group by controller kind as the area grows: `Web/` controllers render Inertia pages, `Json/`
+ * controllers answer XHR from those pages.
+ */
+
+require __DIR__ . '/admin_fortify.php';
+
+Route::middleware('auth:admin')->group(function (): void {
+	Route::get('/', DashboardController::class)->name('dashboard');
+});

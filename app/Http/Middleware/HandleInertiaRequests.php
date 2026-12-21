@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
@@ -7,41 +9,46 @@ use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
-     */
-    protected $rootView = 'app';
+	/**
+	 * The admin's root template. The public area has its own, picked in rootView().
+	 *
+	 * @var string
+	 */
+	protected $rootView = 'admin';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
-    public function version(Request $request): ?string
-    {
-        return parent::version($request);
-    }
+	/**
+	 * Picks the root template by host: each area has its own, loading its own entry. The public
+	 * one carries what the server-rendered pages need in <head>; the admin one the colour-mode and
+	 * sidebar classes.
+	 */
+	public function rootView(Request $request): string
+	{
+		return $request->isPublic() ? 'public' : $this->rootView;
+	}
 
-    /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
-     */
-    public function share(Request $request): array
-    {
-        return [
-            ...parent::share($request),
-            'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-        ];
-    }
+	/**
+	 * The props every page receives. Typed in resources/js/types/inertia.d.ts: keep the two in
+	 * step. Each area only shares its own signed-in account; a prop for one area is absent on the
+	 * other's responses.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function share(Request $request): array
+	{
+		if ($request->isAdmin()) {
+			return [
+				...parent::share($request),
+				'auth' => [
+					'admin' => fn(): ?array => $request->user('admin')?->only(['id', 'name', 'email']),
+				],
+			];
+		}
+
+		return [
+			...parent::share($request),
+			'auth' => [
+				'customer' => fn(): ?array => $request->user('web')?->only(['id', 'name', 'email', 'email_verified_at']),
+			],
+		];
+	}
 }
