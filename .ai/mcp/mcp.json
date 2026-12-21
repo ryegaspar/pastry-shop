@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "/Users/ryangaspar/Library/Application Support/Herd/bin/php85",
+      "args": [
+        "/Users/ryangaspar/Projects/pastry-shop/artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}

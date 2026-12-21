@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\Web\Catalog\CategoryController;
 use App\Http\Controllers\Admin\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +19,6 @@ require __DIR__ . '/admin_fortify.php';
 
 Route::middleware('auth:admin')->group(function (): void {
 	Route::get('/', DashboardController::class)->name('dashboard');
+
+	Route::get('categories', CategoryController::class)->name('categories');
 });

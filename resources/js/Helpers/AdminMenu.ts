@@ -1,4 +1,6 @@
-import { dashboard } from '@/routes/admin'
+import {
+	categories, dashboard 
+} from '@/routes/admin'
 
 export type AdminMenuItem = {
 	label: string
@@ -26,6 +28,17 @@ export const adminMenu: AdminMenuGroup[] = [
 				icon: 'fa-home',
 				to: dashboard.url(),
 				component: [ 'Admin/Dashboard' ],
+			},
+		],
+	},
+	{
+		label: 'Catalog',
+		items: [
+			{
+				label: 'Categories',
+				icon: 'fa-layer-group',
+				to: categories.url(),
+				component: [ 'Admin/Catalog/Categories' ],
 			},
 		],
 	},

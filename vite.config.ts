@@ -36,10 +36,11 @@ export default defineConfig({
 		 * The FontAwesome library, generated in memory as `virtual:wirevue/icons`. There is no
 		 * file to edit: add a name here instead, each with a one-line reason below.
 		 * - faSun, faMoon, faCircleHalfStroke: the admin sidebar's Light / Dark / System switch.
+		 * - faLayerGroup: the sidebar's Catalog → Categories item.
 		 */
 		icons({
 			include: [
-				...starterIcons, 'faCircleHalfStroke', 'faMoon', 'faSun'
+				...starterIcons, 'faCircleHalfStroke', 'faLayerGroup', 'faMoon', 'faSun'
 			],
 		}),
 		tailwindcss(),
