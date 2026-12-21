@@ -6,4 +6,30 @@
  *
  * Declare shapes as type aliases (`export type X = { ... }`), not interfaces.
  */
-export {}
+/**
+ * One entry of a `SortSelect`: `value` is the `sort` query parameter exactly as the back end
+ * reads it — a column name, `-`-prefixed for descending.
+ */
+export type SortOption = {
+	label: string
+	value: string
+}
+
+/**
+ * One action on a card row, rendered by `RowActions`. `href` renders an Inertia `<Link>`;
+ * `command` renders a Button. A Link cannot be disabled, so an action that must be blocked while
+ * a row's request is in flight has to be a `command`.
+ */
+export type RowAction = {
+	label: string
+	/** A FontAwesome name, which must be in vite.config.ts's `include` list. */
+	icon: string
+	href?: string
+	command?: () => void
+	/** Defaults to `secondary`. Destructive actions pass `danger`. */
+	severity?: 'secondary' | 'danger'
+	/** False hides the action; absent means shown, as in SplitButton's `model`. */
+	visible?: boolean
+	/** Disables this `command` action alone and is its tooltip. */
+	disabledReason?: string
+}

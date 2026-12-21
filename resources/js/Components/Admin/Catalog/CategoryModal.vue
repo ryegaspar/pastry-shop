@@ -74,11 +74,11 @@ function closeModal() {
 			modal
 			:dismissable-mask="true"
 			:style="{ width : '35rem' }"
-			content-class="border-t border-surface-500"
+			content-class="border-t border-surface"
 			@hide="closeModal"
 	>
 		<template #header>
-			<h3 class="text-lg">Create Category</h3>
+			<h3 class="text-lg">Create category</h3>
 		</template>
 		<form class="flex flex-col"
 			  @submit.prevent="submitForm"
@@ -95,7 +95,6 @@ function closeModal() {
 							   class="mt-1 w-full"
 							   required
 							   autofocus
-							   placeholder="name"
 					/>
 					<InputError class="mt-1"
 								:message="form.errors.name"
@@ -127,7 +126,7 @@ function closeModal() {
 					/>
 				</div>
 			</div>
-			<div class="-mx-4 mt-4 flex justify-end border-t-2 border-surface-600 pr-4 pt-4">
+			<div class="-mx-4 mt-4 flex justify-end border-t border-surface pr-4 pt-4">
 				<Button label="Cancel"
 						severity="secondary"
 						type="button"

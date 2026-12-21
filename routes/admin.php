@@ -22,5 +22,6 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::get('/', DashboardController::class)->name('dashboard');
 
 	Route::get('categories', CategoryController::class)->name('categories');
+	Route::get('categories/list', [CategoryJsonController::class, 'index'])->name('categories.index');
 	Route::post('categories', [CategoryJsonController::class, 'store'])->name('categories.store');
 });

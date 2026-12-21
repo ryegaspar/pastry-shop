@@ -5,13 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin\Json\Catalog;
 
 use App\Http\Controllers\Controller;
+use Domain\Admin\Queries\Catalog\CategoryIndexQuery;
 use Domain\Admin\Requests\Catalog\StoreCategoryRequest;
 use Domain\Admin\Resources\Catalog\CategoryResource;
 use Domain\Shared\Models\Category;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CategoryController extends Controller
 {
+	public function index(CategoryIndexQuery $query, Request $request): AnonymousResourceCollection
+	{
+		return CategoryResource::collection($query->paginate((int)$request->get('per_page', 50)));
+	}
+
 	public function store(StoreCategoryRequest $request): JsonResponse
 	{
 		$category = Category::create($request->validated());
