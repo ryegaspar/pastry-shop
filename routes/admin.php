@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\Json\Catalog\CategoryController as CategoryJsonController;
 use App\Http\Controllers\Admin\Web\Catalog\CategoryController;
 use App\Http\Controllers\Admin\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -21,4 +22,5 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::get('/', DashboardController::class)->name('dashboard');
 
 	Route::get('categories', CategoryController::class)->name('categories');
+	Route::post('categories', [CategoryJsonController::class, 'store'])->name('categories.store');
 });

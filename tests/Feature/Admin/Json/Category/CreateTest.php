@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+use Domain\Shared\Models\Category;
+
+use function Pest\Laravel\assertDatabaseCount;
+use function Pest\Laravel\postJson;
+
+test('an admin creates a category', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), [
+			'name'        => 'Italian Muffins',
+			'description' => null,
+			'is_active'   => true,
+		])
+		->assertCreated()
+		->assertJsonPath('data.name', 'Italian Muffins');
+
+	$category = Category::sole();
+
+	expect($category->slug)->toBe('italian-muffins')
+		->and($category->is_active)->toBeTrue();
+});
+
+test('a category name must be unique', function (): void {
+	Category::factory()->create(['name' => 'Focaccia']);
+
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), [
+			'name'      => 'Focaccia',
+			'is_active' => true,
+		])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('name');
+});
+
+test('a category needs a name', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['is_active' => true])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('name');
+});
+
+test('a category description is at most 1000 characters', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), [
+			'name'        => 'Focaccia',
+			'description' => str_repeat('a', 1001),
+			'is_active'   => true,
+		])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('description');
+});
+
+test('a guest cannot create a category', function (): void {
+	postJson(route('admin.categories.store'), [
+		'name'      => 'Focaccia',
+		'is_active' => true,
+	])->assertUnauthorized();
+
+	assertDatabaseCount('categories', 0);
+});
