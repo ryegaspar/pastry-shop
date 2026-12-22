@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type {
+	RowAction, SortOption
+} from '@/types'
 import {
 	useDatatable, useFilters
 } from '@ryegaspar/wirevue'
@@ -11,7 +14,7 @@ import InputText from 'primevue/inputtext'
 import PageHeader from '@/Components/PageHeader.vue'
 import Paginator from '@/Components/Paginator.vue'
 import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoading.vue'
-import type { SortOption } from '@/types'
+import RowActions from '@/Components/RowActions.vue'
 import SortSelect from '@/Components/SortSelect.vue'
 import Tag from 'primevue/tag'
 import { index } from '@/routes/admin/categories'
@@ -20,6 +23,9 @@ import { useToast } from 'primevue/usetoast'
 
 const categoryModalRef = ref<InstanceType<typeof CategoryModal> | null>(null)
 const toast = useToast()
+
+/** The row being edited, so its card can be replaced in place once the update succeeds. */
+let editingIndex: number | null = null
 
 const dt = useDatatable<Category>(index, { sort: 'name' }, 'id')
 const {
@@ -62,8 +68,20 @@ function addCategory() {
 	categoryModalRef.value?.showModal()
 }
 
-function successSubmit(message: string) {
-	dt.loadData()
+function editCategory(category: Category, rowIndex: number) {
+	editingIndex = rowIndex
+	categoryModalRef.value?.showModal(category)
+}
+
+function successSubmit(action: 'create' | 'update', message: string, payload: Category) {
+	if (action === 'create') {
+		dt.loadData()
+	}
+
+	if (action === 'update' && editingIndex !== null) {
+		dt.changeRowAt(editingIndex, payload)
+		editingIndex = null
+	}
 
 	toast.add({
 		severity: 'success',
@@ -80,6 +98,17 @@ function failSubmit(message: string) {
 		detail: message,
 		life: 3000
 	})
+}
+
+/** Edit opens CategoryModal rather than navigating, so it is a `command`, not an `href`. */
+function rowActions(item: Category, rowIndex: number): RowAction[] {
+	return [
+		{
+			label: 'Edit',
+			icon: 'fa-pen-to-square',
+			command: () => editCategory(item, rowIndex)
+		}
+	]
 }
 </script>
 
@@ -123,19 +152,24 @@ function failSubmit(message: string) {
 				<template #skeleton>
 					<ReferenceSkeletonLoading />
 				</template>
-				<template #item="{ item }">
-					<div class="flex min-w-0 flex-col gap-2 rounded-xl border border-surface bg-surface-0/80 p-6 dark:bg-surface-900/60">
-						<div class="flex flex-wrap items-center gap-3">
-							<span class="break-words text-lg font-bold leading-tight text-primary">{{ item.name }}</span>
-							<Tag :severity="item.is_active ? 'success' : 'secondary'"
-								 :value="item.is_active ? 'Active' : 'Inactive'"
-							/>
+				<template #item="{ item, index }">
+					<div class="grid grid-cols-12 overflow-hidden rounded-xl border border-surface bg-surface-0/80 dark:bg-surface-900/60">
+						<div class="col-span-12 flex min-w-0 flex-col gap-2 p-6 xl:col-span-10">
+							<div class="flex flex-wrap items-center gap-3">
+								<span class="break-words text-lg font-bold leading-tight text-primary">{{ item.name }}</span>
+								<Tag :severity="item.is_active ? 'success' : 'secondary'"
+									 :value="item.is_active ? 'Active' : 'Inactive'"
+								/>
+							</div>
+							<p v-if="item.description"
+							   class="whitespace-pre-line break-words text-sm text-muted-color"
+							>
+								{{ item.description }}
+							</p>
 						</div>
-						<p v-if="item.description"
-						   class="whitespace-pre-line break-words text-sm text-muted-color"
-						>
-							{{ item.description }}
-						</p>
+						<div class="col-span-12 flex flex-col justify-center px-6 pb-6 xl:col-span-2 xl:pt-6">
+							<RowActions :actions="rowActions(item, index)" />
+						</div>
 					</div>
 				</template>
 			</DataViewList>

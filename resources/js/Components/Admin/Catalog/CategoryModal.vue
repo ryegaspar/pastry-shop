@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {
+	store, update
+} from '@/routes/admin/categories'
 import Button from 'primevue/button'
 import type { Category } from '@/types/catalog'
 import Dialog from 'primevue/dialog'
@@ -8,10 +11,9 @@ import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { ref } from 'vue'
-import { store } from '@/routes/admin/categories'
 import { useForm } from '@ryegaspar/wirevue'
 
-/** What `CategoryController::store()` answers with. */
+/** What `CategoryController::store()` and `::update()` both answer with. */
 type CategorySaved = {
 	message: string
 	data: Category
@@ -23,7 +25,7 @@ defineExpose({
 })
 
 const emit = defineEmits<{
-	'success-submit': [message: string, payload: Category]
+	'success-submit': [action: 'create' | 'update', message: string, payload: Category]
 	'fail-submit': [message: string]
 }>()
 
@@ -39,15 +41,23 @@ const form = useForm<{
 
 const show = ref(false)
 
+/** The category being edited, or null when creating. */
+const editingId = ref<number | null>(null)
+
 function submitForm() {
 	if (form.processing || !form.isDirty) {
 		return
 	}
 
-	form.post<CategorySaved>(store.url())
+	const action = editingId.value === null ? 'create' : 'update'
+	const request = editingId.value === null
+		? form.post<CategorySaved>(store.url())
+		: form.put<CategorySaved>(update.url(editingId.value))
+
+	request
 		.onSuccess(response => {
 			closeModal()
-			emit('success-submit', response.message, response.data)
+			emit('success-submit', action, response.message, response.data)
 		})
 		.onFailure(error => {
 			closeModal()
@@ -55,8 +65,18 @@ function submitForm() {
 		})
 }
 
-function showModal() {
+function showModal(category: Category | null = null) {
 	form.reset()
+	editingId.value = category?.id ?? null
+
+	if (category) {
+		form.setInitialData({
+			name: category.name,
+			description: category.description,
+			is_active: category.is_active
+		})
+	}
+
 	show.value = true
 }
 
@@ -78,7 +98,7 @@ function closeModal() {
 			@hide="closeModal"
 	>
 		<template #header>
-			<h3 class="text-lg">Create category</h3>
+			<h3 class="text-lg">{{ editingId === null ? 'Create category' : 'Edit category' }}</h3>
 		</template>
 		<form class="flex flex-col"
 			  @submit.prevent="submitForm"
@@ -133,7 +153,7 @@ function closeModal() {
 						:disabled="form.processing"
 						@click.prevent="closeModal"
 				/>
-				<Button label="Create"
+				<Button :label="editingId === null ? 'Create' : 'Save'"
 						type="submit"
 						class="ml-2"
 						:disabled="!form.isDirty"

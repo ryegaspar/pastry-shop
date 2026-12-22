@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin\Json\Catalog;
 use App\Http\Controllers\Controller;
 use Domain\Admin\Queries\Catalog\CategoryIndexQuery;
 use Domain\Admin\Requests\Catalog\StoreCategoryRequest;
+use Domain\Admin\Requests\Catalog\UpdateCategoryRequest;
 use Domain\Admin\Resources\Catalog\CategoryResource;
 use Domain\Shared\Models\Category;
 use Illuminate\Http\JsonResponse;
@@ -28,5 +29,15 @@ class CategoryController extends Controller
 			'message' => 'Category created.',
 			'data'    => CategoryResource::make($category),
 		], 201);
+	}
+
+	public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
+	{
+		$category->update($request->validated());
+
+		return response()->json([
+			'message' => 'Category updated.',
+			'data'    => CategoryResource::make($category),
+		]);
 	}
 }
