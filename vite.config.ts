@@ -40,7 +40,7 @@ export default defineConfig({
 		 */
 		icons({
 			include: [
-				...starterIcons, 'faCircleHalfStroke', 'faLayerGroup', 'faMoon', 'faSun'
+				...starterIcons, 'faCircleHalfStroke', 'faLayerGroup', 'faMoon', 'faSun', 'far:faCircleQuestion'
 			],
 		}),
 		tailwindcss(),

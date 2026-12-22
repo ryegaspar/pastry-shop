@@ -3,10 +3,11 @@ import {
 	Button, ConfirmDialog, Drawer, Toast
 } from 'primevue'
 import {
-	nextTick, onBeforeUnmount, onMounted, ref
+	onBeforeUnmount, onMounted, ref
 } from 'vue'
 import AccountMenu from '@/Layouts/Admin/AccountMenu.vue'
 import AppSidebar from '@/Layouts/Admin/AppSidebar.vue'
+import ConfirmDialogContent from '@/Components/ConfirmDialogContent.vue'
 import { isAppBooted } from '@/Helpers/AppBoot'
 
 /** Above this width the sidebar is a column that collapses; below it, a drawer. Matches app.css. */
@@ -49,9 +50,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => desktopMedia?.removeEventListener('change', closeDrawer))
-
-const confirmAcceptButtonRef = ref()
-const confirmRejectButtonRef = ref()
 </script>
 
 <template>
@@ -119,41 +117,11 @@ const confirmRejectButtonRef = ref()
 				</div>
 			</div>
 		</div>
-		<ConfirmDialog group="default-confirm">
+		<ConfirmDialog>
 			<template #container="{ message, acceptCallback, rejectCallback }">
-				<div class="flex max-w-sm flex-col items-center rounded-xl bg-(--p-content-background) p-6">
-					<div class="-mt-20 inline-flex size-24 items-center justify-center rounded-full bg-emphasis text-red-500">
-						<font-awesome-icon class="text-6xl"
-										   icon="fa-triangle-exclamation"
-						/>
-					</div>
-					<span class="mb-2 mt-6 block text-2xl font-bold">{{ message.header }}</span>
-					<p class="mb-0 text-center">
-						{{ message.message }}
-					</p>
-					<div class="mt-6 flex items-center gap-4">
-						<Button ref="confirmRejectButtonRef"
-								:label="message.rejectProps?.label ?? 'Cancel'"
-								:severity="message.rejectProps?.severity ?? 'secondary'"
-								class="min-w-32"
-								@click.prevent="rejectCallback"
-						/>
-						<Button ref="confirmAcceptButtonRef"
-								:label="message.acceptProps?.label ?? 'Ok'"
-								:severity="message.acceptProps?.severity ?? 'primary'"
-								class="min-w-32"
-								@click.prevent="acceptCallback"
-						/>
-					</div>
-				</div>
-				<span v-if="(nextTick(() => {
-						if (message.defaultFocus === 'accept') {
-							confirmAcceptButtonRef?.$el?.focus()
-						} else if (message.defaultFocus === 'reject') {
-							confirmRejectButtonRef?.$el?.focus()
-						}
-					}), false)
-					"
+				<ConfirmDialogContent :message="message"
+									  :accept-callback="acceptCallback"
+									  :reject-callback="rejectCallback"
 				/>
 			</template>
 		</ConfirmDialog>

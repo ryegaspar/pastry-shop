@@ -1,3 +1,5 @@
+import { isAxiosError } from 'axios'
+
 /** Up to two letters: the first of each of the first two words ("Jane Doe" → "JD"). */
 export function toInitials(name: string): string {
 	return name
@@ -28,4 +30,11 @@ export function toShortDate(value: string | Date | null, locale = 'en-US'): stri
 		day: 'numeric',
 		year: 'numeric',
 	}).format(typeof value === 'string' ? new Date(value) : value)
+}
+
+/** The server's `message` from a failed request (a 409's reason, say), else the error's own. */
+export function toErrorMessage(err: unknown, fallback: string = 'Something went wrong.'): string {
+	const responseMessage = isAxiosError<{ message?: string }>(err) ? err.response?.data.message : undefined
+
+	return responseMessage ?? (err instanceof Error ? err.message : fallback)
 }

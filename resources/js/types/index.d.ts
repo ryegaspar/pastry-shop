@@ -33,3 +33,6 @@ export type RowAction = {
 	/** Disables this `command` action alone and is its tooltip. */
 	disabledReason?: string
 }
+
+/** How grave a confirmation is; `ConfirmDialogContent` picks its icon and accept button from it. */
+export type ConfirmSeverity = 'danger' | 'warn' | 'question'

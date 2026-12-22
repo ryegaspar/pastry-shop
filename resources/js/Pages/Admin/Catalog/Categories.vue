@@ -3,6 +3,9 @@ import type {
 	RowAction, SortOption
 } from '@/types'
 import {
+	destroy, index
+} from '@/routes/admin/categories'
+import {
 	useDatatable, useFilters
 } from '@ryegaspar/wirevue'
 import Button from 'primevue/button'
@@ -17,12 +20,15 @@ import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoadin
 import RowActions from '@/Components/RowActions.vue'
 import SortSelect from '@/Components/SortSelect.vue'
 import Tag from 'primevue/tag'
-import { index } from '@/routes/admin/categories'
+import axios from 'axios'
 import { ref } from 'vue'
+import { toErrorMessage } from '@/Helpers/Helpers'
+import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 
 const categoryModalRef = ref<InstanceType<typeof CategoryModal> | null>(null)
 const toast = useToast()
+const confirm = useConfirm()
 
 /** The row being edited, so its card can be replaced in place once the update succeeds. */
 let editingIndex: number | null = null
@@ -100,6 +106,44 @@ function failSubmit(message: string) {
 	})
 }
 
+/** Categories whose delete request is in flight; their row actions are disabled meanwhile. */
+const deletingIds = ref<Set<number>>(new Set())
+
+function deleteCategory(category: Category, rowIndex: number) {
+	confirm.require({
+		header: `Delete ${category.name}?`,
+		message: 'This cannot be undone.',
+		severity: 'danger',
+		acceptProps: { label: 'Delete' },
+		accept: () => {
+			deletingIds.value.add(category.id)
+
+			axios.delete(destroy.url(category.id))
+				.then(() => {
+					dt.flashThenRemoveRowAt(rowIndex, 'danger')
+
+					toast.add({
+						severity: 'success',
+						summary: 'Success',
+						detail: 'Category deleted.',
+						life: 3000
+					})
+				})
+				.catch(error => {
+					toast.add({
+						severity: 'error',
+						summary: 'Error',
+						detail: toErrorMessage(error),
+						life: 3000
+					})
+				})
+				.finally(() => {
+					deletingIds.value.delete(category.id)
+				})
+		}
+	})
+}
+
 /** Edit opens CategoryModal rather than navigating, so it is a `command`, not an `href`. */
 function rowActions(item: Category, rowIndex: number): RowAction[] {
 	return [
@@ -107,6 +151,12 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 			label: 'Edit',
 			icon: 'fa-pen-to-square',
 			command: () => editCategory(item, rowIndex)
+		},
+		{
+			label: 'Delete',
+			icon: 'fa-trash-can',
+			severity: 'danger',
+			command: () => deleteCategory(item, rowIndex)
 		}
 	]
 }
@@ -168,7 +218,9 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 							</p>
 						</div>
 						<div class="col-span-12 flex flex-col justify-center px-6 pb-6 xl:col-span-2 xl:pt-6">
-							<RowActions :actions="rowActions(item, index)" />
+							<RowActions :actions="rowActions(item, index)"
+										:disabled="deletingIds.has(item.id)"
+							/>
 						</div>
 					</div>
 				</template>
