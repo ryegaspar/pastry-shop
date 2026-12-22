@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\Json\Catalog\CategoryController as CategoryJsonController;
+use App\Http\Controllers\Admin\Json\Catalog\ProductController as ProductJsonController;
 use App\Http\Controllers\Admin\Web\Catalog\CategoryController;
 use App\Http\Controllers\Admin\Web\Catalog\ProductController;
 use App\Http\Controllers\Admin\Web\DashboardController;
@@ -29,4 +30,5 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::delete('categories/{category}', [CategoryJsonController::class, 'destroy'])->name('categories.destroy');
 
 	Route::get('products', [ProductController::class, 'index'])->name('products');
+	Route::post('products', [ProductJsonController::class, 'store'])->name('products.store');
 });

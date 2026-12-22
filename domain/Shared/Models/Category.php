@@ -9,6 +9,7 @@ use Domain\Shared\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A flat, one-level grouping of products in the catalog (Focaccia, Bomboloni, ...).
@@ -43,5 +44,13 @@ class Category extends Model
 		return [
 			'is_active' => 'boolean',
 		];
+	}
+
+	/**
+	 * @return HasMany<Product, $this>
+	 */
+	public function products(): HasMany
+	{
+		return $this->hasMany(Product::class);
 	}
 }
