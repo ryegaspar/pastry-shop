@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\Json\Catalog\CategoryController as CategoryJsonController;
 use App\Http\Controllers\Admin\Web\Catalog\CategoryController;
+use App\Http\Controllers\Admin\Web\Catalog\ProductController;
 use App\Http\Controllers\Admin\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,6 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::post('categories', [CategoryJsonController::class, 'store'])->name('categories.store');
 	Route::put('categories/{category}', [CategoryJsonController::class, 'update'])->name('categories.update');
 	Route::delete('categories/{category}', [CategoryJsonController::class, 'destroy'])->name('categories.destroy');
+
+	Route::get('products', [ProductController::class, 'index'])->name('products');
 });

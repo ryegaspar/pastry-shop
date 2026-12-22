@@ -37,10 +37,11 @@ export default defineConfig({
 		 * file to edit: add a name here instead, each with a one-line reason below.
 		 * - faSun, faMoon, faCircleHalfStroke: the admin sidebar's Light / Dark / System switch.
 		 * - faLayerGroup: the sidebar's Catalog → Categories item.
+		 * - faBreadSlice: the sidebar's Catalog → Products item.
 		 */
 		icons({
 			include: [
-				...starterIcons, 'faCircleHalfStroke', 'faLayerGroup', 'faMoon', 'faSun', 'far:faCircleQuestion'
+				...starterIcons, 'faBreadSlice', 'faCircleHalfStroke', 'faLayerGroup', 'faMoon', 'faSun', 'far:faCircleQuestion'
 			],
 		}),
 		tailwindcss(),
