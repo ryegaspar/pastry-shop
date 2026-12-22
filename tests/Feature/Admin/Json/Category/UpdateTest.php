@@ -6,6 +6,17 @@ use Domain\Shared\Models\Category;
 
 use function Pest\Laravel\putJson;
 
+test('a guest cannot update a category', function (): void {
+	$category = Category::factory()->create(['name' => 'Focaccia']);
+
+	putJson(route('admin.categories.update', $category), [
+		'name'      => 'Roman Focaccia',
+		'is_active' => true,
+	])->assertUnauthorized();
+
+	expect($category->refresh()->name)->toBe('Focaccia');
+});
+
 test('an admin renames a category and keeps its slug', function (): void {
 	$category = Category::factory()->create(['name' => 'Focaccia', 'is_active' => true]);
 
@@ -49,15 +60,4 @@ test('a category cannot take another category\'s name', function (): void {
 		->assertJsonValidationErrors('name');
 
 	expect($bomboloni->refresh()->name)->toBe('Bomboloni');
-});
-
-test('a guest cannot update a category', function (): void {
-	$category = Category::factory()->create(['name' => 'Focaccia']);
-
-	putJson(route('admin.categories.update', $category), [
-		'name'      => 'Roman Focaccia',
-		'is_active' => true,
-	])->assertUnauthorized();
-
-	expect($category->refresh()->name)->toBe('Focaccia');
 });

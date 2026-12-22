@@ -13,6 +13,7 @@ use Domain\Shared\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class CategoryController extends Controller
 {
@@ -39,5 +40,12 @@ class CategoryController extends Controller
 			'message' => 'Category updated.',
 			'data'    => CategoryResource::make($category),
 		]);
+	}
+
+	public function destroy(Category $category): Response
+	{
+		$category->delete();
+
+		return response()->noContent();
 	}
 }

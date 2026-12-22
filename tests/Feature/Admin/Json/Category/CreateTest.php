@@ -7,6 +7,15 @@ use Domain\Shared\Models\Category;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\postJson;
 
+test('a guest cannot create a category', function (): void {
+	postJson(route('admin.categories.store'), [
+		'name'      => 'Focaccia',
+		'is_active' => true,
+	])->assertUnauthorized();
+
+	assertDatabaseCount('categories', 0);
+});
+
 test('an admin creates a category', function (): void {
 	actingAsAdmin()
 		->postJson(route('admin.categories.store'), [
@@ -51,13 +60,4 @@ test('a category description is at most 1000 characters', function (): void {
 		])
 		->assertUnprocessable()
 		->assertJsonValidationErrors('description');
-});
-
-test('a guest cannot create a category', function (): void {
-	postJson(route('admin.categories.store'), [
-		'name'      => 'Focaccia',
-		'is_active' => true,
-	])->assertUnauthorized();
-
-	assertDatabaseCount('categories', 0);
 });

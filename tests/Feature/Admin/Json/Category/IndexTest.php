@@ -12,6 +12,10 @@ beforeEach(function (): void {
 	Category::factory()->create(['name' => 'Focaccia']);
 });
 
+test('a guest cannot list categories', function (): void {
+	getJson(route('admin.categories.index'))->assertUnauthorized();
+});
+
 test('categories are listed by name', function (): void {
 	actingAsAdmin()
 		->getJson(route('admin.categories.index'))
@@ -32,8 +36,4 @@ test('categories can be searched by name', function (): void {
 		->getJson(route('admin.categories.index', ['filter' => ['search' => 'foc']]))
 		->assertOk()
 		->assertJsonPath('data.*.name', ['Focaccia']);
-});
-
-test('a guest cannot list categories', function (): void {
-	getJson(route('admin.categories.index'))->assertUnauthorized();
 });
