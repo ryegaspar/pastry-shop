@@ -11,12 +11,17 @@ export function toInitials(name: string): string {
 		.toUpperCase()
 }
 
-/** A whole-currency amount for display, e.g. 1234.5 → "₱1,234.50". */
-export function toCurrency(amount: number, currency = 'PHP', locale = 'en-PH'): string {
+/** A whole-currency amount for display, e.g. 1234.5 → "$1,234.50". */
+export function toCurrency(amount: number, currency = 'USD', locale = 'en-US'): string {
 	return new Intl.NumberFormat(locale, {
 		style: 'currency',
 		currency,
 	}).format(amount)
+}
+
+/** An amount in cents, as the server stores prices, for display, e.g. 1650 → "$16.50". */
+export function toCurrencyFromCents(cents: number): string {
+	return toCurrency(cents / 100)
 }
 
 /** A date for display in lists, e.g. "Dec 20, 2026". Accepts an ISO string or a Date. */

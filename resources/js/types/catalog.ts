@@ -6,3 +6,22 @@ export type Category = {
 	description: string | null
 	is_active: boolean
 }
+
+/** One entry of a category select, as `options/categories` sends it. */
+export type CategoryOption = {
+	id: number
+	name: string
+}
+
+/** A catalog product, as `ProductResource` sends it. */
+export type Product = {
+	id: number
+	name: string
+	slug: string
+	description: string | null
+	is_active: boolean
+	category: CategoryOption
+	/** Both are null when the product has no image. */
+	image_url: string | null
+	preview_url: string | null
+}
