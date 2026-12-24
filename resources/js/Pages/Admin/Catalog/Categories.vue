@@ -156,6 +156,7 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 			label: 'Delete',
 			icon: 'fa-trash-can',
 			severity: 'danger',
+			visible: item.canDelete,
 			command: () => deleteCategory(item, rowIndex)
 		}
 	]
@@ -210,6 +211,7 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 								<Tag :severity="item.is_active ? 'success' : 'secondary'"
 									 :value="item.is_active ? 'Active' : 'Inactive'"
 								/>
+								<span class="text-sm text-muted-color">{{ item.products_count }} products</span>
 							</div>
 							<p v-if="item.description"
 							   class="whitespace-pre-line break-words text-sm text-muted-color"

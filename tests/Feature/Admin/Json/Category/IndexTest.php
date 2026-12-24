@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Shared\Models\Category;
+use Domain\Shared\Models\Product;
 
 use function Pest\Laravel\getJson;
 
@@ -36,4 +37,15 @@ test('categories can be searched by name', function (): void {
 		->getJson(route('admin.categories.index', ['filter' => ['search' => 'foc']]))
 		->assertOk()
 		->assertJsonPath('data.*.name', ['Focaccia']);
+});
+
+test('each category counts its products and can be deleted only without any', function (): void {
+	Product::factory()->count(2)->for(Category::firstWhere('name', 'Focaccia'))->create();
+
+	actingAsAdmin()
+		->getJson(route('admin.categories.index'))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Antipasto', 'Focaccia', 'Muffins'])
+		->assertJsonPath('data.*.products_count', [0, 2, 0])
+		->assertJsonPath('data.*.canDelete', [true, false, true]);
 });

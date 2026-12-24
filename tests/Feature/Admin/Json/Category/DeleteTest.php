@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Shared\Models\Category;
+use Domain\Shared\Models\Product;
 
 use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
@@ -24,4 +25,17 @@ test('an admin deletes a category with no products', function (): void {
 		->assertNoContent();
 
 	assertModelMissing($category);
+});
+
+test('a category with products cannot be deleted', function (): void {
+	$category = Category::factory()->create();
+	$product = Product::factory()->for($category)->create();
+
+	actingAsAdmin()
+		->deleteJson(route('admin.categories.destroy', $category))
+		->assertConflict()
+		->assertJsonPath('message', 'This category has products. Move or delete them first.');
+
+	assertModelExists($category);
+	assertModelExists($product);
 });

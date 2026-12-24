@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin\Json\Catalog;
 
 use App\Http\Controllers\Controller;
+use Domain\Admin\Actions\Catalog\DeleteCategory;
 use Domain\Admin\Queries\Catalog\CategoryIndexQuery;
 use Domain\Admin\Requests\Catalog\StoreCategoryRequest;
 use Domain\Admin\Requests\Catalog\UpdateCategoryRequest;
 use Domain\Admin\Resources\Catalog\CategoryResource;
+use Domain\Shared\Exceptions\ActionCannotExecuteException;
 use Domain\Shared\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,7 +30,7 @@ class CategoryController extends Controller
 
 		return response()->json([
 			'message' => 'Category created.',
-			'data'    => CategoryResource::make($category),
+			'data'    => CategoryResource::make($category->loadCount('products')),
 		], 201);
 	}
 
@@ -38,13 +40,17 @@ class CategoryController extends Controller
 
 		return response()->json([
 			'message' => 'Category updated.',
-			'data'    => CategoryResource::make($category),
+			'data'    => CategoryResource::make($category->loadCount('products')),
 		]);
 	}
 
 	public function destroy(Category $category): Response
 	{
-		$category->delete();
+		try {
+			DeleteCategory::execute($category);
+		} catch (ActionCannotExecuteException) {
+			abort(409, 'This category has products. Move or delete them first.');
+		}
 
 		return response()->noContent();
 	}

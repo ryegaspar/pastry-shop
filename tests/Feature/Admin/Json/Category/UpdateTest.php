@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Shared\Models\Category;
+use Domain\Shared\Models\Product;
 
 use function Pest\Laravel\putJson;
 
@@ -60,4 +61,18 @@ test('a category cannot take another category\'s name', function (): void {
 		->assertJsonValidationErrors('name');
 
 	expect($bomboloni->refresh()->name)->toBe('Bomboloni');
+});
+
+test('an updated category still reports its products', function (): void {
+	$category = Category::factory()->create(['name' => 'Focaccia']);
+	Product::factory()->for($category)->create();
+
+	actingAsAdmin()
+		->putJson(route('admin.categories.update', $category), [
+			'name'      => 'Roman Focaccia',
+			'is_active' => true,
+		])
+		->assertOk()
+		->assertJsonPath('data.products_count', 1)
+		->assertJsonPath('data.canDelete', false);
 });

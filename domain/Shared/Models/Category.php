@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $slug
  * @property string|null $description
  * @property bool $is_active
+ * @property-read int|null $products_count set by `withCount('products')` or `loadCount('products')`
  */
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model

@@ -5,6 +5,9 @@ export type Category = {
 	slug: string
 	description: string | null
 	is_active: boolean
+	products_count: number
+	/** False while the category has products. */
+	canDelete: boolean
 }
 
 /** One entry of a category select, as `options/categories` sends it. */
