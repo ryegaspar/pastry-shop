@@ -3,7 +3,7 @@ import type {
 	RowAction, SortOption
 } from '@/types'
 import {
-	destroy, index
+	destroy, index, show
 } from '@/routes/admin/products'
 import {
 	toErrorMessage, toPriceRangeFromCents
@@ -147,6 +147,11 @@ function deleteProduct(product: Product, rowIndex: number) {
 /** Edit opens ProductUpdateModal rather than navigating, so it is a `command`, not an `href`. */
 function rowActions(item: Product, rowIndex: number): RowAction[] {
 	return [
+		{
+			label: 'Details',
+			icon: 'fa-magnifying-glass',
+			href: show.url(item.id)
+		},
 		{
 			label: 'Edit',
 			icon: 'fa-pen-to-square',

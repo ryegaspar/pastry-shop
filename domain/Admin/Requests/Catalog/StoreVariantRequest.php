@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Admin\Requests\Catalog;
+
+use Domain\Shared\Models\Product;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * A variant and its first price: `amount` and `description` belong to the price.
+ */
+class StoreVariantRequest extends FormRequest
+{
+	/**
+	 * @return array<string, ValidationRule|array<mixed>|string>
+	 */
+	public function rules(): array
+	{
+		/** @var Product $product */
+		$product = $this->route('product');
+
+		return [
+			'name'        => ['required', 'string', 'max:50', Rule::unique('variants', 'name')->where('product_id', $product->id)],
+			'serves'      => ['nullable', 'string', 'max:50'],
+			'is_active'   => ['required', 'boolean'],
+			'amount'      => ['required', 'integer', 'min:1'],
+			'description' => ['nullable', 'string', 'max:255'],
+		];
+	}
+}

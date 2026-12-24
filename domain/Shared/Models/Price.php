@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * One entry in a variant's price history. At most one per variant is active, which the database enforces.
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $amount In cents.
  * @property string|null $description
  * @property bool $active
+ * @property Carbon $created_at
  */
 #[UseFactory(PriceFactory::class)]
 class Price extends Model

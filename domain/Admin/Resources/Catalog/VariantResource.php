@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Admin\Resources\Catalog;
+
+use Domain\Shared\Models\Variant;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Load `activePrice` before using it on more than one variant. `prices` is only sent when loaded.
+ *
+ * @mixin Variant
+ */
+class VariantResource extends JsonResource
+{
+	/**
+	 * @return array{
+	 *     id: int,
+	 *     name: string,
+	 *     serves: string|null,
+	 *     is_active: bool,
+	 *     active_price: int|null,
+	 *     prices: AnonymousResourceCollection
+	 * }
+	 */
+	public function toArray(Request $request): array
+	{
+		return [
+			'id'           => $this->id,
+			'name'         => $this->name,
+			'serves'       => $this->serves,
+			'is_active'    => $this->is_active,
+			'active_price' => $this->activePrice?->amount,
+			'prices'       => PriceResource::collection($this->whenLoaded('prices')),
+		];
+	}
+}
