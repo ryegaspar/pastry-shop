@@ -24,4 +24,7 @@ export type Product = {
 	/** Both are null when the product has no image. */
 	image_url: string | null
 	preview_url: string | null
+	variants_count: number
+	/** Lowest and highest current price in cents, null when no active variant has one. */
+	price: readonly [number, number] | null
 }

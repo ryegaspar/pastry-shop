@@ -34,5 +34,15 @@ export type RowAction = {
 	disabledReason?: string
 }
 
+/**
+ * What a filter panel needs of the `useFilters` result a page hands it through `v-model:filters`:
+ * the values it binds and the `reset` its Clear button calls. `TValues` lists the fields the panel
+ * shows, so a typo in `filters.values.<name>` is a type error.
+ */
+export type FilterModel<TValues> = {
+	values: TValues
+	reset: () => Promise<void>
+}
+
 /** How grave a confirmation is; `ConfirmDialogContent` picks its icon and accept button from it. */
 export type ConfirmSeverity = 'danger' | 'warn' | 'question'

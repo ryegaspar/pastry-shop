@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import type {
-	CategoryOption, Product
-} from '@/types/catalog'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import ImageAttachment from '@/Components/Form/ImageAttachment.vue'
@@ -9,13 +6,13 @@ import InputError from '@/Components/Form/InputError.vue'
 import InputLabel from '@/Components/Form/InputLabel.vue'
 import InputText from 'primevue/inputtext'
 import NumberInput from '@/Components/Form/NumberInput.vue'
+import type { Product } from '@/types/catalog'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
-import axios from 'axios'
-import { categories as categoryOptionsRoute } from '@/routes/admin/options'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/products'
+import useCategoryOptions from '@/Composables/useCategoryOptions'
 import { useForm } from '@ryegaspar/wirevue'
 
 /** What `ProductController::store()` answers with. */
@@ -63,25 +60,10 @@ form.transform(data => ({
 }))
 
 const show = ref(false)
-const categoryOptions = ref<CategoryOption[]>([])
-const loadingCategories = ref(false)
-const categoriesFailed = ref(false)
-
-/** Runs on every open, so a category added since the last one is listed. */
-async function loadCategories() {
-	loadingCategories.value = true
-	categoriesFailed.value = false
-
-	try {
-		const response = await axios.get<{ data: CategoryOption[] }>(categoryOptionsRoute.url())
-
-		categoryOptions.value = response.data.data
-	} catch {
-		categoriesFailed.value = true
-	} finally {
-		loadingCategories.value = false
-	}
-}
+const {
+	categoryOptions, loadingCategories,
+	categoriesFailed, loadCategories
+} = useCategoryOptions()
 
 function submitForm() {
 	if (form.processing || !form.isDirty) {
@@ -106,6 +88,7 @@ function submitForm() {
 
 function showModal() {
 	form.reset()
+	// On every open, so a category added since the last one is listed.
 	loadCategories()
 
 	show.value = true

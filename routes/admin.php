@@ -31,6 +31,7 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::delete('categories/{category}', [CategoryJsonController::class, 'destroy'])->name('categories.destroy');
 
 	Route::get('products', [ProductController::class, 'index'])->name('products');
+	Route::get('products/list', [ProductJsonController::class, 'index'])->name('products.index');
 	Route::post('products', [ProductJsonController::class, 'store'])->name('products.store');
 
 	Route::get('options/categories', CategoryOptionController::class)->name('options.categories');

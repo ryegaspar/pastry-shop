@@ -24,6 +24,24 @@ export function toCurrencyFromCents(cents: number): string {
 	return toCurrency(cents / 100)
 }
 
+/**
+ * A product's lowest and highest price in cents for display, e.g. [700, 3300] → "$7.00 – $33.00".
+ * One amount when both are the same, a dash when there is no price.
+ */
+export function toPriceRangeFromCents(range: readonly [number, number] | null): string {
+	if (range === null) {
+		return '—'
+	}
+
+	const [
+		lowest, highest 
+	] = range
+
+	return lowest === highest
+		? toCurrencyFromCents(lowest)
+		: `${toCurrencyFromCents(lowest)} – ${toCurrencyFromCents(highest)}`
+}
+
 /** A date for display in lists, e.g. "Dec 20, 2026". Accepts an ISO string or a Date. */
 export function toShortDate(value: string | Date | null, locale = 'en-US'): string {
 	if (value === null) {
