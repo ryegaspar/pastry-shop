@@ -26,13 +26,11 @@ Route::middleware('auth:admin')->group(function (): void {
 
 	Route::get('categories', CategoryController::class)->name('categories');
 	Route::get('categories/list', [CategoryJsonController::class, 'index'])->name('categories.index');
-	Route::post('categories', [CategoryJsonController::class, 'store'])->name('categories.store');
-	Route::put('categories/{category}', [CategoryJsonController::class, 'update'])->name('categories.update');
-	Route::delete('categories/{category}', [CategoryJsonController::class, 'destroy'])->name('categories.destroy');
+	Route::apiResource('categories', CategoryJsonController::class)->only(['store', 'update', 'destroy']);
 
 	Route::get('products', [ProductController::class, 'index'])->name('products');
 	Route::get('products/list', [ProductJsonController::class, 'index'])->name('products.index');
-	Route::post('products', [ProductJsonController::class, 'store'])->name('products.store');
+	Route::apiResource('products', ProductJsonController::class)->only(['store', 'update', 'destroy']);
 
 	Route::get('options/categories', CategoryOptionController::class)->name('options.categories');
 });
