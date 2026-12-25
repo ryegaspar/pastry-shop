@@ -1,12 +1,16 @@
 <script setup lang="ts">
 /*
  * A product's variants, cheapest first as the server sends them, each with its price history. A
- * product has only a few, so they load all at once: no paging, sorting or filters. Edit is only
- * announced: the page owns VariantModal and calls `reload` once it saves.
+ * product has only a few, so they load all at once: no paging, sorting or filters. Edit,
+ * Duplicate and Add price are only announced: the page owns their dialogs and calls `reload` once one
+ * saves.
  */
 import {
 	onMounted, ref
 } from 'vue'
+import {
+	toCurrencyFromCents, toErrorMessage
+} from '@/Helpers/Helpers'
 import Button from 'primevue/button'
 import PriceList from '@/Components/Admin/Catalog/PriceList.vue'
 import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoading.vue'
@@ -15,15 +19,24 @@ import RowActions from '@/Components/RowActions.vue'
 import Tag from 'primevue/tag'
 import type { Variant } from '@/types/catalog'
 import axios from 'axios'
+import { destroy } from '@/routes/admin/variants'
 import { index } from '@/routes/admin/products/variants'
-import { toCurrencyFromCents } from '@/Helpers/Helpers'
+import { useConfirm } from 'primevue/useconfirm'
+import { useToast } from 'primevue/usetoast'
 
 const props = defineProps<{ productId: number }>()
 
-const emit = defineEmits<{ edit: [variant: Variant] }>()
+const emit = defineEmits<{
+	edit: [variant: Variant]
+	duplicate: [variant: Variant]
+	'add-price': [variant: Variant]
+}>()
 
-/** For the page to call after it adds or edits a variant. */
+/** For the page to call after it saves a variant or a price. */
 defineExpose({ reload: loadVariants })
+
+const toast = useToast()
+const confirm = useConfirm()
 
 /** Null until the first load succeeds. A reload keeps the current list on screen meanwhile. */
 const variants = ref<Variant[] | null>(null)
@@ -41,12 +54,63 @@ async function loadVariants() {
 	}
 }
 
+/** Variants being deleted; their actions stay disabled until the list has reloaded without them. */
+const deletingIds = ref<Set<number>>(new Set())
+
+function deleteVariant(variant: Variant) {
+	confirm.require({
+		header: `Delete ${variant.name}?`,
+		message: 'This also deletes its price history.',
+		severity: 'danger',
+		acceptProps: { label: 'Delete' },
+		accept: () => {
+			deletingIds.value.add(variant.id)
+
+			axios.delete(destroy.url(variant.id))
+				.then(() => {
+					toast.add({
+						severity: 'success',
+						summary: 'Success',
+						detail: 'Variant deleted.',
+						life: 3000
+					})
+
+					// The whole list, because the variant left behind may now be the only one.
+					return loadVariants()
+				})
+				.catch(error => {
+					toast.add({
+						severity: 'error',
+						summary: 'Error',
+						detail: toErrorMessage(error),
+						life: 3000
+					})
+				})
+				.finally(() => {
+					deletingIds.value.delete(variant.id)
+				})
+		}
+	})
+}
+
 function variantActions(variant: Variant): RowAction[] {
 	return [
 		{
 			label: 'Edit',
 			icon: 'fa-pen-to-square',
 			command: () => emit('edit', variant)
+		},
+		{
+			label: 'Duplicate',
+			icon: 'fa-clone',
+			command: () => emit('duplicate', variant)
+		},
+		{
+			label: 'Delete',
+			icon: 'fa-trash-can',
+			severity: 'danger',
+			visible: variant.canDelete,
+			command: () => deleteVariant(variant)
 		}
 	]
 }
@@ -87,7 +151,9 @@ onMounted(loadVariants)
 					<span class="shrink-0 text-lg font-semibold">
 						{{ variant.active_price === null ? '—' : toCurrencyFromCents(variant.active_price) }}
 					</span>
-					<RowActions :actions="variantActions(variant)" />
+					<RowActions :actions="variantActions(variant)"
+								:disabled="deletingIds.has(variant.id)"
+					/>
 				</div>
 				<p v-if="variant.description"
 				   class="w-full whitespace-pre-line break-words text-sm text-muted-color"
@@ -96,7 +162,15 @@ onMounted(loadVariants)
 				</p>
 			</div>
 			<div class="border-t border-surface pt-4">
-				<h4 class="text-sm font-medium text-muted-color">Price history</h4>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h4 class="text-sm font-medium text-muted-color">Price history</h4>
+					<Button label="Add price"
+							severity="secondary"
+							size="small"
+							:disabled="deletingIds.has(variant.id)"
+							@click.prevent="emit('add-price', variant)"
+					/>
+				</div>
 				<PriceList :prices="variant.prices ?? []"
 						   class="mt-1"
 				/>

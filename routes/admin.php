@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\Json\Catalog\CategoryController as CategoryJsonController;
+use App\Http\Controllers\Admin\Json\Catalog\PriceController as PriceJsonController;
 use App\Http\Controllers\Admin\Json\Catalog\ProductController as ProductJsonController;
 use App\Http\Controllers\Admin\Json\Catalog\VariantController as VariantJsonController;
 use App\Http\Controllers\Admin\Json\Options\CategoryController as CategoryOptionController;
@@ -35,6 +36,7 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::apiResource('products', ProductJsonController::class)->only(['store', 'update', 'destroy']);
 
 	Route::apiResource('products.variants', VariantJsonController::class)->shallow()->except('show');
+	Route::apiResource('variants.prices', PriceJsonController::class)->shallow()->only(['store']);
 
 	Route::get('options/categories', CategoryOptionController::class)->name('options.categories');
 });

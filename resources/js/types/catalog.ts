@@ -51,6 +51,8 @@ export type Variant = {
 	is_active: boolean
 	/** The current price in cents, null when no price is active. */
 	active_price: number | null
+	/** False on a product's only variant. */
+	canDelete: boolean
 	/** Sent only when the server loaded the price history. */
 	prices?: Price[]
 }

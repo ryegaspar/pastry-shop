@@ -26,6 +26,7 @@ const props = defineProps<{
 
 defineExpose({
 	showModal,
+	showDuplicateModal,
 	closeModal
 })
 
@@ -97,6 +98,20 @@ function showModal(variant: Variant | null = null) {
 	}
 
 	show.value = true
+}
+
+/**
+ * Opens the add form filled in from another variant. The name starts blank because it must be unique
+ * within the product. The price's note is left out, since it describes the other variant's price.
+ */
+function showDuplicateModal(variant: Variant) {
+	showModal()
+
+	form.setInitialData({
+		description: variant.description,
+		is_active: variant.is_active,
+		amount: variant.active_price === null ? null : variant.active_price / 100
+	})
 }
 
 function closeModal() {

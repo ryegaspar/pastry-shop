@@ -7,6 +7,7 @@ import type {
 } from '@/types/catalog'
 import Button from 'primevue/button'
 import PageHeader from '@/Components/PageHeader.vue'
+import PriceModal from '@/Components/Admin/Catalog/PriceModal.vue'
 import ProductSummary from '@/Components/Admin/Catalog/ProductSummary.vue'
 import ProductUpdateModal from '@/Components/Admin/Catalog/ProductUpdateModal.vue'
 import VariantList from '@/Components/Admin/Catalog/VariantList.vue'
@@ -17,6 +18,7 @@ import { useToast } from 'primevue/usetoast'
 
 const props = defineProps<{ product: Product }>()
 
+const priceModalRef = ref<InstanceType<typeof PriceModal> | null>(null)
 const productUpdateModalRef = ref<InstanceType<typeof ProductUpdateModal> | null>(null)
 const variantListRef = ref<InstanceType<typeof VariantList> | null>(null)
 const variantModalRef = ref<InstanceType<typeof VariantModal> | null>(null)
@@ -39,7 +41,16 @@ function editVariant(variant: Variant) {
 	variantModalRef.value?.showModal(variant)
 }
 
-function variantSaved(message: string) {
+function duplicateVariant(variant: Variant) {
+	variantModalRef.value?.showDuplicateModal(variant)
+}
+
+function addPrice(variant: Variant) {
+	priceModalRef.value?.showModal(variant)
+}
+
+/** After a variant or a price is saved: either can change the list's order. */
+function reloadVariants(message: string) {
 	variantListRef.value?.reload()
 	successToast(message)
 }
@@ -102,6 +113,8 @@ function errorToast(message: string) {
 						 :product-id="product.id"
 						 class="mt-4"
 						 @edit="editVariant"
+						 @duplicate="duplicateVariant"
+						 @add-price="addPrice"
 			/>
 		</section>
 
@@ -111,8 +124,12 @@ function errorToast(message: string) {
 		/>
 		<VariantModal ref="variantModalRef"
 					  :product-id="product.id"
-					  @success-submit="variantSaved"
+					  @success-submit="reloadVariants"
 					  @fail-submit="errorToast"
+		/>
+		<PriceModal ref="priceModalRef"
+					@success-submit="reloadVariants"
+					@fail-submit="errorToast"
 		/>
 	</div>
 </template>
