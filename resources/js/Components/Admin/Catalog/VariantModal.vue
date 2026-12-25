@@ -10,16 +10,17 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import type { Variant } from '@/types/catalog'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/products/variants'
+import { update } from '@/routes/admin/variants'
 import { useForm } from '@ryegaspar/wirevue'
 
-/** What `VariantController::store()` answers with. */
+/** What `VariantController::store()` and `::update()` both answer with. */
 type VariantSaved = {
 	message: string
 	data: Variant
 }
 
 const props = defineProps<{
-	/** The product the variant is added to. */
+	/** The product a new variant is added to. */
 	productId: number
 }>()
 
@@ -37,9 +38,9 @@ const form = useForm<{
 	name: string
 	description: string | null
 	is_active: boolean
-	/** The first price: in dollars here, sent in cents. */
+	/** The first price, only when adding: in dollars here, sent in cents. */
 	amount: number | null
-	/** The first price's note. */
+	/** The first price's note, only when adding. */
 	price_description: string | null
 }>({
 	name: '',
@@ -51,17 +52,28 @@ const form = useForm<{
 
 const show = ref(false)
 
+/** The variant being edited, or null when adding. */
+const editingId = ref<number | null>(null)
+
 function submitForm() {
 	if (form.processing || !form.isDirty) {
 		return
 	}
 
-	form.post<VariantSaved>(store.url(props.productId), {
-		dataOverrides: {
-			// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
-			amount: form.amount === null ? null : Math.round(form.amount * 100)
-		}
-	})
+	const request = editingId.value === null
+		? form.post<VariantSaved>(store.url(props.productId), {
+			dataOverrides: {
+				// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
+				amount: form.amount === null ? null : Math.round(form.amount * 100)
+			}
+		})
+		: form.put<VariantSaved>(update.url(editingId.value), {
+			only: [
+				'name', 'description', 'is_active'
+			]
+		})
+
+	request
 		.onSuccess(response => {
 			closeModal()
 			emit('success-submit', response.message, response.data)
@@ -72,8 +84,17 @@ function submitForm() {
 		})
 }
 
-function showModal() {
+function showModal(variant: Variant | null = null) {
 	form.reset()
+	editingId.value = variant?.id ?? null
+
+	if (variant) {
+		form.setInitialData({
+			name: variant.name,
+			description: variant.description,
+			is_active: variant.is_active
+		})
+	}
 
 	show.value = true
 }
@@ -96,7 +117,7 @@ function closeModal() {
 			@hide="closeModal"
 	>
 		<template #header>
-			<h3 class="text-lg">Add variant</h3>
+			<h3 class="text-lg">{{ editingId === null ? 'Add variant' : 'Edit variant' }}</h3>
 		</template>
 		<form class="flex flex-col"
 			  @submit.prevent="submitForm"
@@ -145,38 +166,40 @@ function closeModal() {
 								:message="form.errors.is_active"
 					/>
 				</div>
-				<div>
-					<InputLabel for="amount"
-								value="Price"
-								required
-					/>
-					<NumberInput v-model="form.amount"
-								 input-id="amount"
-								 class="mt-1 w-full"
-								 mode="currency"
-								 currency="USD"
-								 locale="en-US"
-								 :min="0"
-								 placeholder="$0.00"
-					/>
-					<InputError class="mt-1"
-								:message="form.errors.amount"
-					/>
-				</div>
-				<div>
-					<InputLabel for="price_description"
-								value="Note"
-					/>
-					<Textarea id="price_description"
-							  v-model="form.price_description"
-							  class="mt-1 w-full"
-							  rows="2"
-							  placeholder="e.g. 2027 increase"
-					/>
-					<InputError class="mt-1"
-								:message="form.errors.price_description"
-					/>
-				</div>
+				<template v-if="editingId === null">
+					<div>
+						<InputLabel for="amount"
+									value="Price"
+									required
+						/>
+						<NumberInput v-model="form.amount"
+									 input-id="amount"
+									 class="mt-1 w-full"
+									 mode="currency"
+									 currency="USD"
+									 locale="en-US"
+									 :min="0"
+									 placeholder="$0.00"
+						/>
+						<InputError class="mt-1"
+									:message="form.errors.amount"
+						/>
+					</div>
+					<div>
+						<InputLabel for="price_description"
+									value="Note"
+						/>
+						<Textarea id="price_description"
+								  v-model="form.price_description"
+								  class="mt-1 w-full"
+								  rows="2"
+								  placeholder="e.g. 2027 increase"
+						/>
+						<InputError class="mt-1"
+									:message="form.errors.price_description"
+						/>
+					</div>
+				</template>
 			</div>
 			<div class="-mx-4 mt-4 flex justify-end border-t border-surface pr-4 pt-4">
 				<Button label="Cancel"

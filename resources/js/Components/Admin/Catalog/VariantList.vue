@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /*
  * A product's variants, cheapest first as the server sends them, each with its price history. A
- * product has only a few, so they load all at once: no paging, sorting or filters.
+ * product has only a few, so they load all at once: no paging, sorting or filters. Edit is only
+ * announced: the page owns VariantModal and calls `reload` once it saves.
  */
 import {
 	onMounted, ref
@@ -9,6 +10,8 @@ import {
 import Button from 'primevue/button'
 import PriceList from '@/Components/Admin/Catalog/PriceList.vue'
 import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoading.vue'
+import type { RowAction } from '@/types'
+import RowActions from '@/Components/RowActions.vue'
 import Tag from 'primevue/tag'
 import type { Variant } from '@/types/catalog'
 import axios from 'axios'
@@ -17,7 +20,9 @@ import { toCurrencyFromCents } from '@/Helpers/Helpers'
 
 const props = defineProps<{ productId: number }>()
 
-/** For the page to call after it adds a variant. */
+const emit = defineEmits<{ edit: [variant: Variant] }>()
+
+/** For the page to call after it adds or edits a variant. */
 defineExpose({ reload: loadVariants })
 
 /** Null until the first load succeeds. A reload keeps the current list on screen meanwhile. */
@@ -34,6 +39,16 @@ async function loadVariants() {
 	} catch {
 		loadFailed.value = true
 	}
+}
+
+function variantActions(variant: Variant): RowAction[] {
+	return [
+		{
+			label: 'Edit',
+			icon: 'fa-pen-to-square',
+			command: () => emit('edit', variant)
+		}
+	]
 }
 
 onMounted(loadVariants)
@@ -68,9 +83,12 @@ onMounted(loadVariants)
 						 :value="variant.is_active ? 'Active' : 'Inactive'"
 					/>
 				</div>
-				<span class="shrink-0 text-lg font-semibold">
-					{{ variant.active_price === null ? '—' : toCurrencyFromCents(variant.active_price) }}
-				</span>
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+					<span class="shrink-0 text-lg font-semibold">
+						{{ variant.active_price === null ? '—' : toCurrencyFromCents(variant.active_price) }}
+					</span>
+					<RowActions :actions="variantActions(variant)" />
+				</div>
 				<p v-if="variant.description"
 				   class="w-full whitespace-pre-line break-words text-sm text-muted-color"
 				>

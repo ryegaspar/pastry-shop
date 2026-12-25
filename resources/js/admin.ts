@@ -21,7 +21,7 @@ import { markAppBooted } from '@/Helpers/AppBoot'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 
 /*
- * The admin area's browser entry. It is client-rendered only: AppServiceProvider keeps it out of
+ * The admin area's browser entry. It is client-rendered only: AreaServiceProvider keeps it out of
  * SSR by host, so it uses createApp, not createSSRApp.
  */
 

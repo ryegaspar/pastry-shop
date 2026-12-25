@@ -96,3 +96,20 @@ test('another product\'s variants are not listed', function (): void {
 		->assertOk()
 		->assertJsonPath('data.*.name', ['Regular']);
 });
+
+test('a variant can be deleted only while its product has another', function (): void {
+	$product = productWithoutVariants();
+	listedVariant($product, 'Regular', 700);
+
+	actingAsAdmin()
+		->getJson(route('admin.products.variants.index', $product))
+		->assertOk()
+		->assertJsonPath('data.*.canDelete', [false]);
+
+	listedVariant($product, 'Large', 1650);
+
+	actingAsAdmin()
+		->getJson(route('admin.products.variants.index', $product))
+		->assertOk()
+		->assertJsonPath('data.*.canDelete', [true, true]);
+});

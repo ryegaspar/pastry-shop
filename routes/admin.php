@@ -34,7 +34,7 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
 	Route::apiResource('products', ProductJsonController::class)->only(['store', 'update', 'destroy']);
 
-	Route::apiResource('products.variants', VariantJsonController::class)->shallow()->only(['index', 'store']);
+	Route::apiResource('products.variants', VariantJsonController::class)->shallow()->except('show');
 
 	Route::get('options/categories', CategoryOptionController::class)->name('options.categories');
 });

@@ -2,9 +2,11 @@
 import {
 	Head, Link, router
 } from '@inertiajs/vue3'
+import type {
+	Product, Variant
+} from '@/types/catalog'
 import Button from 'primevue/button'
 import PageHeader from '@/Components/PageHeader.vue'
-import type { Product } from '@/types/catalog'
 import ProductSummary from '@/Components/Admin/Catalog/ProductSummary.vue'
 import ProductUpdateModal from '@/Components/Admin/Catalog/ProductUpdateModal.vue'
 import VariantList from '@/Components/Admin/Catalog/VariantList.vue'
@@ -33,7 +35,11 @@ function addVariant() {
 	variantModalRef.value?.showModal()
 }
 
-function variantAdded(message: string) {
+function editVariant(variant: Variant) {
+	variantModalRef.value?.showModal(variant)
+}
+
+function variantSaved(message: string) {
 	variantListRef.value?.reload()
 	successToast(message)
 }
@@ -95,6 +101,7 @@ function errorToast(message: string) {
 			<VariantList ref="variantListRef"
 						 :product-id="product.id"
 						 class="mt-4"
+						 @edit="editVariant"
 			/>
 		</section>
 
@@ -104,7 +111,7 @@ function errorToast(message: string) {
 		/>
 		<VariantModal ref="variantModalRef"
 					  :product-id="product.id"
-					  @success-submit="variantAdded"
+					  @success-submit="variantSaved"
 					  @fail-submit="errorToast"
 		/>
 	</div>
