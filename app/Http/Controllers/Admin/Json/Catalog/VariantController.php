@@ -23,16 +23,17 @@ class VariantController extends Controller
 	/**
 	 * Every variant with its price history, newest price first. Cheapest variant first, one without an
 	 * active price last, and those at the same price by name. `chaperone` gives each variant this same
-	 * product, so its variants are counted once rather than once per variant.
+	 * product, and each price its same variant, so both are counted here rather than once per row.
 	 */
 	public function index(Product $product): AnonymousResourceCollection
 	{
 		$variants = $product->loadCount('variants')
 			->variants()
 			->chaperone()
+			->withCount('prices')
 			->with([
 				'activePrice',
-				'prices' => fn(HasMany $query): HasMany => $query->latest()->latest('id'),
+				'prices' => fn(HasMany $query): HasMany => $query->chaperone()->latest()->latest('id'),
 			])
 			->orderBy('name')
 			->get()

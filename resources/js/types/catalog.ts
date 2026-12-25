@@ -40,6 +40,8 @@ export type Price = {
 	description: string | null
 	/** True on the variant's current price, of which there is at most one. */
 	active: boolean
+	/** False on a variant's only price. */
+	canDelete: boolean
 	created_at: string
 }
 

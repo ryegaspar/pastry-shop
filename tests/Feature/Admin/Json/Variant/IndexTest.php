@@ -113,3 +113,16 @@ test('a variant can be deleted only while its product has another', function ():
 		->assertOk()
 		->assertJsonPath('data.*.canDelete', [true, true]);
 });
+
+test('a price can be deleted only while its variant has another', function (): void {
+	$product = productWithoutVariants();
+	listedVariant($product, 'Regular', 700);
+	$large = listedVariant($product, 'Large', 1650);
+	Price::factory()->for($large)->create();
+
+	actingAsAdmin()
+		->getJson(route('admin.products.variants.index', $product))
+		->assertOk()
+		->assertJsonPath('data.0.prices.*.canDelete', [false])
+		->assertJsonPath('data.1.prices.*.canDelete', [true, true]);
+});

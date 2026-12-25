@@ -36,7 +36,7 @@ Route::middleware('auth:admin')->group(function (): void {
 	Route::apiResource('products', ProductJsonController::class)->only(['store', 'update', 'destroy']);
 
 	Route::apiResource('products.variants', VariantJsonController::class)->shallow()->except('show');
-	Route::apiResource('variants.prices', PriceJsonController::class)->shallow()->only(['store', 'update']);
+	Route::apiResource('variants.prices', PriceJsonController::class)->shallow()->only(['store', 'update', 'destroy']);
 
 	Route::get('options/categories', CategoryOptionController::class)->name('options.categories');
 });

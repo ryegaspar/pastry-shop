@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /*
- * A product's variants, cheapest first as the server sends them, each with its price history. A
+ * A product's variants, cheapest first as the server sends them, each with its price history, closed
+ * until asked for and open for one variant at a time so every price on screen is that variant's. A
  * product has only a few, so they load all at once: no paging, sorting or filters. Edit,
  * Duplicate, Add price and a price's Edit are only announced: the page owns their dialogs and calls
  * `reload` once one saves.
@@ -96,6 +97,13 @@ function deleteVariant(variant: Variant) {
 	})
 }
 
+/** The variant whose price history is open. Kept through a reload, so it stays open after a save. */
+const openHistoryId = ref<number | null>(null)
+
+function toggleHistory(variant: Variant) {
+	openHistoryId.value = openHistoryId.value === variant.id ? null : variant.id
+}
+
 function variantActions(variant: Variant): RowAction[] {
 	return [
 		{
@@ -154,6 +162,12 @@ onMounted(loadVariants)
 					<span class="shrink-0 text-lg font-semibold">
 						{{ variant.active_price === null ? '—' : toCurrencyFromCents(variant.active_price) }}
 					</span>
+					<Button label="Add price"
+							severity="secondary"
+							size="small"
+							:disabled="deletingIds.has(variant.id)"
+							@click.prevent="emit('add-price', variant)"
+					/>
 					<RowActions :actions="variantActions(variant)"
 								:disabled="deletingIds.has(variant.id)"
 					/>
@@ -165,20 +179,35 @@ onMounted(loadVariants)
 				</p>
 			</div>
 			<div class="border-t border-surface pt-4">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h4 class="text-sm font-medium text-muted-color">Price history</h4>
-					<Button label="Add price"
-							severity="secondary"
-							size="small"
-							:disabled="deletingIds.has(variant.id)"
-							@click.prevent="emit('add-price', variant)"
+				<button :aria-controls="`price-history-${variant.id}`"
+						:aria-expanded="openHistoryId === variant.id"
+						class="flex cursor-pointer items-center gap-2 text-sm font-medium text-muted-color hover:text-color"
+						type="button"
+						@click="toggleHistory(variant)"
+				>
+					<font-awesome-icon :class="{ 'rotate-90': openHistoryId === variant.id }"
+									   icon="fa-chevron-right"
+									   class="size-3 transition-transform duration-300"
 					/>
+					Price history ({{ variant.prices?.length ?? 0 }})
+				</button>
+				<!-- Collapsed rather than removed: a delete under way must still announce that it finished. -->
+				<div :id="`price-history-${variant.id}`"
+					 :class="openHistoryId === variant.id ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+					 class="grid transition-[grid-template-rows] duration-300 ease-out"
+				>
+					<div class="overflow-hidden">
+						<PriceList :prices="variant.prices ?? []"
+								   :variant-name="variant.name"
+								   :class="openHistoryId === variant.id ? 'opacity-100' : 'opacity-0'"
+								   :inert="openHistoryId !== variant.id"
+								   class="pt-3 transition-opacity duration-200"
+								   :disabled="deletingIds.has(variant.id)"
+								   @edit="price => emit('edit-price', variant, price)"
+								   @deleted="loadVariants"
+						/>
+					</div>
 				</div>
-				<PriceList :prices="variant.prices ?? []"
-						   class="mt-1"
-						   :disabled="deletingIds.has(variant.id)"
-						   @edit="price => emit('edit-price', variant, price)"
-				/>
 			</div>
 		</div>
 	</div>
