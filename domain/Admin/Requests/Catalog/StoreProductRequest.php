@@ -20,8 +20,18 @@ class StoreProductRequest extends FormRequest
 			'name'        => ['required', 'string', 'max:150', Rule::unique('products', 'name')],
 			'description' => ['nullable', 'string', 'max:2000'],
 			'is_active'   => ['required', 'boolean'],
-			'image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+			'image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
 			'amount'      => ['required', 'integer', 'min:1'],
+		];
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public function messages(): array
+	{
+		return [
+			'image.dimensions' => 'The image can be at most 6000 pixels wide and 6000 pixels tall.',
 		];
 	}
 }

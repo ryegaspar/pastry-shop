@@ -111,3 +111,19 @@ test('a product image must be a jpg, png or webp of at most 5 MB', function (Upl
 	'a 6 MB jpg' => fn() => UploadedFile::fake()->image('margherita.jpg')->size(6 * 1024),
 	'a pdf'      => fn() => UploadedFile::fake()->create('menu.pdf', 100, 'application/pdf'),
 ]);
+
+test('a product image can be at most 6000 pixels on each side', function (int $width, int $height): void {
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams([
+			'image' => UploadedFile::fake()->image('margherita.jpg', $width, $height),
+		]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors([
+			'image' => 'The image can be at most 6000 pixels wide and 6000 pixels tall.',
+		]);
+
+	assertDatabaseCount('products', 0);
+})->with([
+	'too wide' => [6001, 10],
+	'too tall' => [10, 6001],
+]);

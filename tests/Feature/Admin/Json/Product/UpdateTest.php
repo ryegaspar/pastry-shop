@@ -98,6 +98,24 @@ test('a new image replaces the old one', function (array $overrides): void {
 	'a new image and a removal at once' => [['remove_image' => true]],
 ]);
 
+test('a new image that is too large in pixels is refused and the old one stays', function (): void {
+	Storage::fake('public');
+	$product = Product::factory()->create();
+	$image = AttachImages::replace($product, UploadedFile::fake()->image('old.jpg'), 'image');
+
+	actingAsAdmin()
+		->putJson(route('admin.products.update', $product), validProductUpdateParams($product, [
+			'image' => UploadedFile::fake()->image('new.jpg', 6001, 10),
+		]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors([
+			'image' => 'The image can be at most 6000 pixels wide and 6000 pixels tall.',
+		]);
+
+	expect($product->refresh()->getMedia('image')->sole()->is($image))->toBeTrue();
+	Storage::disk('public')->assertExists($image->getPathRelativeToRoot());
+});
+
 test('an admin removes a product\'s image', function (): void {
 	Storage::fake('public');
 	$product = Product::factory()->create();

@@ -42,6 +42,9 @@ class AttachImages
 	 */
 	private static function sanitise(UploadedFile $file): string
 	{
+		// Room to decode and rotate the largest photo the upload rules accept.
+		ini_set('memory_limit', '512M');
+
 		$destination = sys_get_temp_dir() . '/' . Str::uuid()->toString() . '.' . self::FORMAT;
 
 		Image::useImageDriver(ImageDriver::Gd)
