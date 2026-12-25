@@ -124,12 +124,12 @@ function closeModal() {
 </script>
 
 <template>
-	<Dialog v-model:visible="show"
+	<Dialog :visible="show"
 			modal
 			:dismissable-mask="true"
 			:style="{ width : '35rem' }"
 			content-class="border-t border-surface"
-			@hide="closeModal"
+			@update:visible="closeModal"
 	>
 		<template #header>
 			<h3 class="text-lg">{{ editingId === null ? 'Add variant' : 'Edit variant' }}</h3>
