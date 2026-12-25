@@ -9,8 +9,8 @@ use Domain\Shared\Models\Customer;
 use Illuminate\Database\Seeder;
 
 /**
- * Local development data only; never run in production, where the first admin comes from
- * `admin:create`. Replaces the seeder `laravel new` writes, which creates a User this app doesn't
+ * Local development accounts and the shop's catalog; never run in production, where the first admin
+ * comes from `admin:create`. Replaces the seeder `laravel new` writes, which creates a User this app doesn't
  * have. Both accounts sign in with the password `password`.
  */
 class DatabaseSeeder extends Seeder
@@ -26,5 +26,7 @@ class DatabaseSeeder extends Seeder
 			'name'  => 'Customer',
 			'email' => 'customer@example.com',
 		]);
+
+		$this->call(CatalogSeeder::class);
 	}
 }
