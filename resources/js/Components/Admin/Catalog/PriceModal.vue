@@ -11,9 +11,10 @@ import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/variants/prices'
+import { update } from '@/routes/admin/prices'
 import { useForm } from '@ryegaspar/wirevue'
 
-/** What `PriceController::store()` answers with. */
+/** What `PriceController::store()` and `::update()` both answer with. */
 type PriceSaved = {
 	message: string
 	data: Price
@@ -45,20 +46,29 @@ const focusedInput = { pcInputText: { root: { autofocus: true } } }
 
 const show = ref(false)
 
-/** The variant the price is added to. */
+/** The variant the price belongs to, or is added to. */
 const variant = ref<Variant | null>(null)
+
+/** The price being edited, or null when adding. */
+const editing = ref<Price | null>(null)
 
 function submitForm() {
 	if (variant.value === null || form.processing || !form.isDirty) {
 		return
 	}
 
-	form.post<PriceSaved>(store.url(variant.value.id), {
+	const options = {
 		dataOverrides: {
 			// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
 			amount: form.amount === null ? null : Math.round(form.amount * 100)
 		}
-	})
+	}
+
+	const request = editing.value === null
+		? form.post<PriceSaved>(store.url(variant.value.id), options)
+		: form.put<PriceSaved>(update.url(editing.value.id), options)
+
+	request
 		.onSuccess(response => {
 			closeModal()
 			emit('success-submit', response.message, response.data)
@@ -69,9 +79,20 @@ function submitForm() {
 		})
 }
 
-function showModal(payload: Variant) {
+/** Adds a price to the variant, or edits the one given. */
+function showModal(payload: Variant, price: Price | null = null) {
 	form.reset()
 	variant.value = payload
+	editing.value = price
+
+	if (price) {
+		form.setInitialData({
+			amount: price.amount / 100,
+			description: price.description,
+			active: price.active
+		})
+	}
+
 	show.value = true
 }
 
@@ -93,7 +114,9 @@ function closeModal() {
 			@hide="closeModal"
 	>
 		<template #header>
-			<h3 class="min-w-0 break-words text-lg">Add price to {{ variant?.name }}</h3>
+			<h3 class="min-w-0 break-words text-lg">
+				{{ editing === null ? 'Add price to' : 'Edit price of' }} {{ variant?.name }}
+			</h3>
 		</template>
 		<form class="flex flex-col"
 			  @submit.prevent="submitForm"
@@ -139,7 +162,13 @@ function closeModal() {
 					<ToggleSwitch v-model="form.active"
 								  input-id="active"
 								  class="mt-1"
+								  :disabled="editing?.active"
 					/>
+					<p v-if="editing?.active"
+					   class="text-sm text-muted-color"
+					>
+						Make another price active to switch this one off.
+					</p>
 					<InputError class="mt-1"
 								:message="form.errors.active"
 					/>

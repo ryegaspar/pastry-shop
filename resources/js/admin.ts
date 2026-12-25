@@ -57,6 +57,7 @@ createInertiaApp({
 			.use(plugin)
 			.use(createPinia())
 			.use(PrimeVue, {
+				license: import.meta.env.VITE_PRIMEUI_LICENSE,
 				ripple: true,
 				theme: {
 					preset: adminTheme,

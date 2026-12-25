@@ -3,7 +3,7 @@ import {
 	Head, Link, router
 } from '@inertiajs/vue3'
 import type {
-	Product, Variant
+	Price, Product, Variant
 } from '@/types/catalog'
 import Button from 'primevue/button'
 import PageHeader from '@/Components/PageHeader.vue'
@@ -47,6 +47,10 @@ function duplicateVariant(variant: Variant) {
 
 function addPrice(variant: Variant) {
 	priceModalRef.value?.showModal(variant)
+}
+
+function editPrice(variant: Variant, price: Price) {
+	priceModalRef.value?.showModal(variant, price)
 }
 
 /** After a variant or a price is saved: either can change the list's order. */
@@ -115,6 +119,7 @@ function errorToast(message: string) {
 						 @edit="editVariant"
 						 @duplicate="duplicateVariant"
 						 @add-price="addPrice"
+						 @edit-price="editPrice"
 			/>
 		</section>
 

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Creates or updates one of a variant's prices. An active one switches the variant's current price off,
  * which stays as history. The variant's prices are locked throughout, so two saves at once can't both
- * end up active.
+ * end up active. The active price is never switched off here, as that would leave the variant without one.
  */
 class SavePrice
 {
@@ -24,7 +24,8 @@ class SavePrice
 			Price::query()->where('variant_id', $price->variant_id)->lockForUpdate()->get();
 
 			// Another save may have switched this price on or off before the lock was held.
-			$price->refresh()->fill($data);
+			$price->refresh();
+			$price->fill([...$data, 'active' => $price->active || $data['active']]);
 
 			if ($price->active) {
 				// Off before the write below: the database refuses a second active price.

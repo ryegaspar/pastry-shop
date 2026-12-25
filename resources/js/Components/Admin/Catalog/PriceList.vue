@@ -1,15 +1,35 @@
 <script setup lang="ts">
 /*
  * One variant's price history. The prices are shown in the order given, which is newest first as the
- * server sends them.
+ * server sends them. Edit is only announced: the page owns its dialog.
  */
 import {
 	toCurrencyFromCents, toShortDate
 } from '@/Helpers/Helpers'
 import type { Price } from '@/types/catalog'
+import type { RowAction } from '@/types'
+import RowActions from '@/Components/RowActions.vue'
 import Tag from 'primevue/tag'
 
-defineProps<{ prices: readonly Price[] }>()
+defineProps<{
+	prices: readonly Price[]
+	/** Disables every price's actions, for while the variant is being deleted. */
+	disabled?: boolean
+}>()
+
+const emit = defineEmits<{
+	edit: [price: Price]
+}>()
+
+function priceActions(price: Price): RowAction[] {
+	return [
+		{
+			label: 'Edit',
+			icon: 'fa-pen-to-square',
+			command: () => emit('edit', price)
+		}
+	]
+}
 </script>
 
 <template>
@@ -29,6 +49,10 @@ defineProps<{ prices: readonly Price[] }>()
 			>
 				{{ price.description }}
 			</span>
+			<RowActions :actions="priceActions(price)"
+						class="ml-auto"
+						:disabled="disabled"
+			/>
 		</li>
 	</ul>
 </template>

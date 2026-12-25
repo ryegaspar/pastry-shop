@@ -54,6 +54,7 @@ export const layout = () => PublicLayout
 
 export const configureApp = (app: App) => {
 	app.use(PrimeVue, {
+		license: import.meta.env.VITE_PRIMEUI_LICENSE,
 		ripple: true,
 		theme: {
 			preset: publicTheme,

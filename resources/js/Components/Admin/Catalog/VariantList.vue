@@ -2,9 +2,12 @@
 /*
  * A product's variants, cheapest first as the server sends them, each with its price history. A
  * product has only a few, so they load all at once: no paging, sorting or filters. Edit,
- * Duplicate and Add price are only announced: the page owns their dialogs and calls `reload` once one
- * saves.
+ * Duplicate, Add price and a price's Edit are only announced: the page owns their dialogs and calls
+ * `reload` once one saves.
  */
+import type {
+	Price, Variant
+} from '@/types/catalog'
 import {
 	onMounted, ref
 } from 'vue'
@@ -17,7 +20,6 @@ import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoadin
 import type { RowAction } from '@/types'
 import RowActions from '@/Components/RowActions.vue'
 import Tag from 'primevue/tag'
-import type { Variant } from '@/types/catalog'
 import axios from 'axios'
 import { destroy } from '@/routes/admin/variants'
 import { index } from '@/routes/admin/products/variants'
@@ -30,6 +32,7 @@ const emit = defineEmits<{
 	edit: [variant: Variant]
 	duplicate: [variant: Variant]
 	'add-price': [variant: Variant]
+	'edit-price': [variant: Variant, price: Price]
 }>()
 
 /** For the page to call after it saves a variant or a price. */
@@ -173,6 +176,8 @@ onMounted(loadVariants)
 				</div>
 				<PriceList :prices="variant.prices ?? []"
 						   class="mt-1"
+						   :disabled="deletingIds.has(variant.id)"
+						   @edit="price => emit('edit-price', variant, price)"
 				/>
 			</div>
 		</div>
