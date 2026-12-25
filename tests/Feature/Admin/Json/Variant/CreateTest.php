@@ -16,11 +16,11 @@ use function Pest\Laravel\postJson;
 function validVariantParams(array $overrides = []): array
 {
 	return [
-		'name'        => 'Large',
-		'serves'      => '8–12',
-		'is_active'   => true,
-		'amount'      => 1650,
-		'description' => null,
+		'name'              => 'Large',
+		'description'       => 'Serves 8–12',
+		'is_active'         => true,
+		'amount'            => 1650,
+		'price_description' => null,
 		...$overrides,
 	];
 }
@@ -41,7 +41,7 @@ test('an admin adds a variant with its first price', function (): void {
 	actingAsAdmin()
 		->postJson(
 			route('admin.products.variants.store', $product),
-			validVariantParams(['description' => 'Opening price']),
+			validVariantParams(['price_description' => 'Opening price']),
 		)
 		->assertCreated()
 		->assertJsonPath('message', 'Variant added.')
@@ -52,7 +52,7 @@ test('an admin adds a variant with its first price', function (): void {
 	$price = $variant->prices()->sole();
 
 	expect($product->variants()->count())->toBe(2)
-		->and($variant->serves)->toBe('8–12')
+		->and($variant->description)->toBe('Serves 8–12')
 		->and($variant->is_active)->toBeTrue()
 		->and($price->amount)->toBe(1650)
 		->and($price->description)->toBe('Opening price')

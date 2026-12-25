@@ -31,3 +31,26 @@ export type Product = {
 	/** Lowest and highest current price in cents, null when no active variant has one. */
 	price: readonly [number, number] | null
 }
+
+/** One entry in a variant's price history, as `PriceResource` sends it. */
+export type Price = {
+	id: number
+	/** In cents. */
+	amount: number
+	description: string | null
+	/** True on the variant's current price, of which there is at most one. */
+	active: boolean
+	created_at: string
+}
+
+/** One version of a product that is sold, as `VariantResource` sends it. */
+export type Variant = {
+	id: number
+	name: string
+	description: string | null
+	is_active: boolean
+	/** The current price in cents, null when no price is active. */
+	active_price: number | null
+	/** Sent only when the server loaded the price history. */
+	prices?: Price[]
+}

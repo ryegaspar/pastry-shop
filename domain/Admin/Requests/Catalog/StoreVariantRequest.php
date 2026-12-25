@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * A variant and its first price: `amount` and `description` belong to the price.
+ * A variant and its first price: `amount` and `price_description` belong to the price.
  */
 class StoreVariantRequest extends FormRequest
 {
@@ -23,11 +23,11 @@ class StoreVariantRequest extends FormRequest
 		$product = $this->route('product');
 
 		return [
-			'name'        => ['required', 'string', 'max:50', Rule::unique('variants', 'name')->where('product_id', $product->id)],
-			'serves'      => ['nullable', 'string', 'max:50'],
-			'is_active'   => ['required', 'boolean'],
-			'amount'      => ['required', 'integer', 'min:1'],
-			'description' => ['nullable', 'string', 'max:255'],
+			'name'              => ['required', 'string', 'max:50', Rule::unique('variants', 'name')->where('product_id', $product->id)],
+			'description'       => ['nullable', 'string', 'max:1000'],
+			'is_active'         => ['required', 'boolean'],
+			'amount'            => ['required', 'integer', 'min:1'],
+			'price_description' => ['nullable', 'string', 'max:255'],
 		];
 	}
 }

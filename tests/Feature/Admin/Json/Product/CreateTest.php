@@ -22,7 +22,6 @@ function validProductParams(array $overrides = []): array
 		'name'        => 'Margherita Focaccia',
 		'description' => null,
 		'is_active'   => true,
-		'serves'      => '4–6',
 		'amount'      => 700,
 		...$overrides,
 	];
@@ -56,7 +55,6 @@ test('an admin creates a product with its default variant, price and image', fun
 	expect($product->slug)->toBe('margherita-focaccia')
 		->and($product->is_active)->toBeTrue()
 		->and($variant->name)->toBe('Default')
-		->and($variant->serves)->toBe('4–6')
 		->and($price->amount)->toBe(700)
 		->and($price->active)->toBeTrue()
 		->and($response->json('data.image_url'))->toBe($image->getUrl())

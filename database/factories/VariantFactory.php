@@ -23,10 +23,10 @@ class VariantFactory extends Factory
 	public function definition(): array
 	{
 		return [
-			'product_id' => Product::factory(),
-			'name'       => Str::title(fake()->unique()->words(2, true)),
-			'serves'     => null,
-			'is_active'  => true,
+			'product_id'  => Product::factory(),
+			'name'        => Str::title(fake()->unique()->words(2, true)),
+			'description' => null,
+			'is_active'   => true,
 		];
 	}
 

@@ -2,10 +2,13 @@
 import {
 	Head, Link, router
 } from '@inertiajs/vue3'
+import Button from 'primevue/button'
 import PageHeader from '@/Components/PageHeader.vue'
 import type { Product } from '@/types/catalog'
 import ProductSummary from '@/Components/Admin/Catalog/ProductSummary.vue'
 import ProductUpdateModal from '@/Components/Admin/Catalog/ProductUpdateModal.vue'
+import VariantList from '@/Components/Admin/Catalog/VariantList.vue'
+import VariantModal from '@/Components/Admin/Catalog/VariantModal.vue'
 import { products } from '@/routes/admin'
 import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
@@ -13,6 +16,8 @@ import { useToast } from 'primevue/usetoast'
 const props = defineProps<{ product: Product }>()
 
 const productUpdateModalRef = ref<InstanceType<typeof ProductUpdateModal> | null>(null)
+const variantListRef = ref<InstanceType<typeof VariantList> | null>(null)
+const variantModalRef = ref<InstanceType<typeof VariantModal> | null>(null)
 const toast = useToast()
 
 function editProduct() {
@@ -21,7 +26,19 @@ function editProduct() {
 
 function productUpdated(message: string) {
 	router.reload({ only: [ 'product' ] })
+	successToast(message)
+}
 
+function addVariant() {
+	variantModalRef.value?.showModal()
+}
+
+function variantAdded(message: string) {
+	variantListRef.value?.reload()
+	successToast(message)
+}
+
+function successToast(message: string) {
 	toast.add({
 		severity: 'success',
 		summary: 'Success',
@@ -64,12 +81,31 @@ function errorToast(message: string) {
 		/>
 
 		<section class="mt-8">
-			<h2 class="text-lg font-semibold">Variants</h2>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="text-lg font-semibold">Variants</h2>
+				<Button aria-label="Add variant"
+						@click.prevent="addVariant"
+				>
+					<font-awesome-icon icon="fa-plus-circle"
+									   class="size-5 lg:mr-2"
+					/>
+					<span class="hidden lg:inline">Add variant</span>
+				</Button>
+			</div>
+			<VariantList ref="variantListRef"
+						 :product-id="product.id"
+						 class="mt-4"
+			/>
 		</section>
 
 		<ProductUpdateModal ref="productUpdateModalRef"
 							@success-submit="productUpdated"
 							@fail-submit="errorToast"
+		/>
+		<VariantModal ref="variantModalRef"
+					  :product-id="product.id"
+					  @success-submit="variantAdded"
+					  @fail-submit="errorToast"
 		/>
 	</div>
 </template>

@@ -25,7 +25,6 @@ class CreateProduct
 	 *     description?: string|null,
 	 *     is_active: bool,
 	 *     image?: UploadedFile|null,
-	 *     serves?: string|null,
 	 *     amount: int
 	 * } $data
 	 */
@@ -36,7 +35,6 @@ class CreateProduct
 
 			$variant = $product->variants()->create([
 				'name'      => 'Default',
-				'serves'    => $data['serves'] ?? null,
 				'is_active' => true,
 			]);
 

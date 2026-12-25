@@ -1,0 +1,88 @@
+<script setup lang="ts">
+/*
+ * A product's variants, cheapest first as the server sends them, each with its price history. A
+ * product has only a few, so they load all at once: no paging, sorting or filters.
+ */
+import {
+	onMounted, ref
+} from 'vue'
+import Button from 'primevue/button'
+import PriceList from '@/Components/Admin/Catalog/PriceList.vue'
+import ReferenceSkeletonLoading from '@/Components/Admin/ReferenceSkeletonLoading.vue'
+import Tag from 'primevue/tag'
+import type { Variant } from '@/types/catalog'
+import axios from 'axios'
+import { index } from '@/routes/admin/products/variants'
+import { toCurrencyFromCents } from '@/Helpers/Helpers'
+
+const props = defineProps<{ productId: number }>()
+
+/** For the page to call after it adds a variant. */
+defineExpose({ reload: loadVariants })
+
+/** Null until the first load succeeds. A reload keeps the current list on screen meanwhile. */
+const variants = ref<Variant[] | null>(null)
+const loadFailed = ref(false)
+
+async function loadVariants() {
+	loadFailed.value = false
+
+	try {
+		const response = await axios.get<{ data: Variant[] }>(index.url(props.productId))
+
+		variants.value = response.data.data
+	} catch {
+		loadFailed.value = true
+	}
+}
+
+onMounted(loadVariants)
+</script>
+
+<template>
+	<div class="flex flex-col gap-4">
+		<div v-if="loadFailed"
+			 class="flex flex-wrap items-center gap-3 text-sm text-red-500"
+			 role="alert"
+		>
+			The variants could not be loaded.
+			<Button label="Try again"
+					severity="secondary"
+					size="small"
+					@click.prevent="loadVariants"
+			/>
+		</div>
+		<ReferenceSkeletonLoading v-else-if="variants === null"
+								  :rows="2"
+		/>
+		<div v-for="variant in variants ?? []"
+			 :key="variant.id"
+			 class="flex flex-col gap-4 rounded-xl border border-surface bg-surface-0/80 p-6 dark:bg-surface-900/60"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+				<div class="flex min-w-0 flex-wrap items-center gap-3">
+					<h3 class="min-w-0 break-words text-lg font-bold leading-tight text-primary">
+						{{ variant.name }}
+					</h3>
+					<Tag :severity="variant.is_active ? 'success' : 'secondary'"
+						 :value="variant.is_active ? 'Active' : 'Inactive'"
+					/>
+				</div>
+				<span class="shrink-0 text-lg font-semibold">
+					{{ variant.active_price === null ? '—' : toCurrencyFromCents(variant.active_price) }}
+				</span>
+				<p v-if="variant.description"
+				   class="w-full whitespace-pre-line break-words text-sm text-muted-color"
+				>
+					{{ variant.description }}
+				</p>
+			</div>
+			<div class="border-t border-surface pt-4">
+				<h4 class="text-sm font-medium text-muted-color">Price history</h4>
+				<PriceList :prices="variant.prices ?? []"
+						   class="mt-1"
+				/>
+			</div>
+		</div>
+	</div>
+</template>

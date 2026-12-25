@@ -20,7 +20,7 @@ class VariantResource extends JsonResource
 	 * @return array{
 	 *     id: int,
 	 *     name: string,
-	 *     serves: string|null,
+	 *     description: string|null,
 	 *     is_active: bool,
 	 *     active_price: int|null,
 	 *     prices: AnonymousResourceCollection
@@ -31,7 +31,7 @@ class VariantResource extends JsonResource
 		return [
 			'id'           => $this->id,
 			'name'         => $this->name,
-			'serves'       => $this->serves,
+			'description'  => $this->description,
 			'is_active'    => $this->is_active,
 			'active_price' => $this->activePrice?->amount,
 			'prices'       => PriceResource::collection($this->whenLoaded('prices')),

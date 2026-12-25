@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property int $product_id
  * @property string $name
- * @property string|null $serves
+ * @property string|null $description
  * @property bool $is_active
  */
 #[UseFactory(VariantFactory::class)]
@@ -32,7 +32,7 @@ class Variant extends Model
 	 */
 	protected $fillable = [
 		'name',
-		'serves',
+		'description',
 		'is_active',
 	];
 

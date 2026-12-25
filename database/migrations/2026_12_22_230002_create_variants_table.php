@@ -14,7 +14,7 @@ return new class extends Migration
 			$table->id();
 			$table->foreignId('product_id')->constrained()->cascadeOnDelete();
 			$table->string('name');
-			$table->string('serves')->nullable();
+			$table->text('description')->nullable();
 			$table->boolean('is_active')->default(true);
 			$table->timestamps();
 

@@ -37,7 +37,6 @@ const form = useForm<{
 	description: string | null
 	is_active: boolean
 	image: File | null
-	serves: string | null
 	/** In dollars here, sent in cents. */
 	amount: number | null
 }>({
@@ -46,7 +45,6 @@ const form = useForm<{
 	description: null,
 	is_active: true,
 	image: null,
-	serves: null,
 	amount: null
 })
 
@@ -188,39 +186,23 @@ function closeModal() {
 									 :disabled="form.processing"
 					/>
 				</div>
-				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
-					<div>
-						<InputLabel for="serves"
-									value="Serves"
-						/>
-						<InputText id="serves"
-								   v-model="form.serves"
-								   type="text"
-								   class="mt-1 w-full"
-								   placeholder="e.g. 4–6"
-						/>
-						<InputError class="mt-1"
-									:message="form.errors.serves"
-						/>
-					</div>
-					<div>
-						<InputLabel for="amount"
-									value="Price"
-									required
-						/>
-						<NumberInput v-model="form.amount"
-									 input-id="amount"
-									 class="mt-1 w-full"
-									 mode="currency"
-									 currency="USD"
-									 locale="en-US"
-									 :min="0"
-									 placeholder="$0.00"
-						/>
-						<InputError class="mt-1"
-									:message="form.errors.amount"
-						/>
-					</div>
+				<div>
+					<InputLabel for="amount"
+								value="Price"
+								required
+					/>
+					<NumberInput v-model="form.amount"
+								 input-id="amount"
+								 class="mt-1 w-full"
+								 mode="currency"
+								 currency="USD"
+								 locale="en-US"
+								 :min="0"
+								 placeholder="$0.00"
+					/>
+					<InputError class="mt-1"
+								:message="form.errors.amount"
+					/>
 				</div>
 			</div>
 			<div class="-mx-4 mt-4 flex justify-end border-t border-surface pr-4 pt-4">

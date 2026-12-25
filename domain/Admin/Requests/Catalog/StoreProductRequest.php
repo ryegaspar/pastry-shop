@@ -21,7 +21,6 @@ class StoreProductRequest extends FormRequest
 			'description' => ['nullable', 'string', 'max:2000'],
 			'is_active'   => ['required', 'boolean'],
 			'image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-			'serves'      => ['nullable', 'string', 'max:50'],
 			'amount'      => ['required', 'integer', 'min:1'],
 		];
 	}
