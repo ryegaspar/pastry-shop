@@ -6,6 +6,7 @@ namespace Domain\Admin\Queries\Catalog;
 
 use Domain\Shared\Models\Product;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 /**
@@ -24,7 +25,8 @@ class ProductIndexQuery extends QueryBuilder
 			AllowedFilter::exact('category', 'category_id'),
 			AllowedFilter::exact('is_active'),
 		)
-			->allowedSorts('name', 'created_at')
+			// Sorts dates by id, so items added in the same second still list in the order they were added.
+			->allowedSorts('name', AllowedSort::field('created_at', 'id'))
 			->defaultSort('name');
 	}
 }

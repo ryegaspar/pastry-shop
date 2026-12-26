@@ -38,6 +38,7 @@ export default defineConfig({
 		 * - faSun, faMoon, faCircleHalfStroke: the admin sidebar's Light / Dark / System switch.
 		 * - faLayerGroup: the sidebar's Catalog → Categories item.
 		 * - faBreadSlice: the sidebar's Catalog → Products item.
+		 * - far:faCircleQuestion: the icon on a `question` confirmation.
 		 */
 		icons({
 			include: [

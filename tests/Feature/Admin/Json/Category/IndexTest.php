@@ -32,6 +32,15 @@ test('categories can be listed by name descending', function (): void {
 		->assertJsonPath('data.*.name', ['Muffins', 'Focaccia', 'Antipasto']);
 });
 
+test('categories created in the same second are listed newest first', function (): void {
+	Category::query()->update(['created_at' => now()]);
+
+	actingAsAdmin()
+		->getJson(route('admin.categories.index', ['sort' => '-created_at']))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Focaccia', 'Antipasto', 'Muffins']);
+});
+
 test('categories can be searched by name', function (): void {
 	actingAsAdmin()
 		->getJson(route('admin.categories.index', ['filter' => ['search' => 'foc']]))

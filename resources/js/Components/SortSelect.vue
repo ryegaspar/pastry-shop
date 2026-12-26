@@ -10,8 +10,8 @@
  *                 @update:model-value="sort => dt.change({ sort })"
  *     />
  *
- * Offer only sorts the page's query allows (`allowedSorts`); anything else is ignored by the
- * server and the list silently keeps its old order.
+ * Offer only sorts the page's query allows (`allowedSorts`); the server answers 400 to
+ * any other.
  */
 import Select from 'primevue/select'
 import type { SortOption } from '@/types'

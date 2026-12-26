@@ -32,6 +32,16 @@ test('an admin creates a category', function (): void {
 		->and($category->is_active)->toBeTrue();
 });
 
+test('categories named only with symbols get numbered fallback slugs', function (): void {
+	collect(['!!!', '???'])->each(
+		fn(string $name) => actingAsAdmin()
+			->postJson(route('admin.categories.store'), ['name' => $name, 'is_active' => true])
+			->assertCreated(),
+	);
+
+	expect(Category::query()->orderBy('id')->pluck('slug')->all())->toBe(['category', 'category-2']);
+});
+
 test('a category name must be unique', function (): void {
 	Category::factory()->create(['name' => 'Focaccia']);
 

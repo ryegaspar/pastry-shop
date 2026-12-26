@@ -19,7 +19,7 @@
 
         /*
          * `./resources/js/types` resolves the directory to its index.d.ts, so that file has to
-         * exist even while empty, or vue-tsc fails with TS2688.
+         * exist, or vue-tsc fails with TS2688.
          */
         "types": ["vite/client", "./resources/js/types"],
 

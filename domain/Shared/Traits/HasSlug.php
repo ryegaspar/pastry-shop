@@ -39,6 +39,8 @@ trait HasSlug
 	protected function generateSlug(): string
 	{
 		$base = Str::limit(Str::slug((string) $this->{static::slugSource()}), static::slugLength(), '');
+		// Uses the model's name, such as "product", when nothing in the name can go in a URL.
+		$base = $base !== '' ? $base : Str::kebab(class_basename($this));
 		$slug = $base;
 		$number = 2;
 

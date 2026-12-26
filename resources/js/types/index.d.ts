@@ -2,7 +2,7 @@
  * Shared application types, imported as `import type { X } from '@/types'`.
  *
  * Wired into every file through tsconfig.json's `"types": ["vite/client", "./resources/js/types"]`,
- * which resolves this directory to this file, so it has to exist even while empty.
+ * which resolves this directory to this file, so it has to exist.
  *
  * Declare shapes as type aliases (`export type X = { ... }`), not interfaces.
  */
@@ -28,7 +28,7 @@ export type RowAction = {
 	command?: () => void
 	/** Defaults to `secondary`. Destructive actions pass `danger`. */
 	severity?: 'secondary' | 'danger'
-	/** False hides the action; absent means shown, as in SplitButton's `model`. */
+	/** False hides the action; absent means shown. */
 	visible?: boolean
 	/** Disables this `command` action alone and is its tooltip. */
 	disabledReason?: string

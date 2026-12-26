@@ -77,6 +77,18 @@ test('the price range uses the active price, not the newest one', function (): v
 		->assertJsonPath('data.0.price', [700, 700]);
 });
 
+test('products created in the same second are listed newest first', function (): void {
+	$this->freezeSecond();
+	Product::factory()->create(['name' => 'Nutella']);
+	Product::factory()->create(['name' => 'Margherita']);
+	Product::factory()->create(['name' => 'Rosemary']);
+
+	actingAsAdmin()
+		->getJson(route('admin.products.index', ['sort' => '-created_at']))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Rosemary', 'Margherita', 'Nutella']);
+});
+
 test('products can be filtered by category', function (): void {
 	$focaccia = Category::factory()->create(['name' => 'Focaccia']);
 	Product::factory()->for($focaccia)->create(['name' => 'Margherita']);

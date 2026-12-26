@@ -6,6 +6,7 @@ namespace Domain\Admin\Queries\Catalog;
 
 use Domain\Shared\Models\Category;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 /**
@@ -22,7 +23,8 @@ class CategoryIndexQuery extends QueryBuilder
 			// Searches for the text as typed, commas included.
 			AllowedFilter::partial('search', 'name')->delimiter(''),
 		)
-			->allowedSorts('name', 'created_at')
+			// Sorts dates by id, so items added in the same second still list in the order they were added.
+			->allowedSorts('name', AllowedSort::field('created_at', 'id'))
 			->defaultSort('name');
 	}
 }
