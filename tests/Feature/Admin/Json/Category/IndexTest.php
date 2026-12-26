@@ -58,3 +58,14 @@ test('each category counts its products and can be deleted only without any', fu
 		->assertJsonPath('data.*.products_count', [0, 2, 0])
 		->assertJsonPath('data.*.canDelete', [true, false, true]);
 });
+
+test('the number of categories per page stays between 1 and 500', function (string $requested, int $used): void {
+	actingAsAdmin()
+		->getJson(route('admin.categories.index', ['per_page' => $requested]))
+		->assertOk()
+		->assertJsonPath('meta.per_page', $used);
+})->with([
+	'below the minimum' => ['-1', 1],
+	'above the maximum' => ['9999', 500],
+	'not a number'      => ['abc', 50],
+]);

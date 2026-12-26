@@ -84,10 +84,11 @@ function onDrop(event: DragEvent): void {
 }
 
 function clear(): void {
+	// Clearing a new pick brings the saved image back; clearing the saved image removes it.
+	remove.value = file.value === null && props.existing !== null
 	revokeStaged()
 	file.value = null
 	rejection.value = null
-	remove.value = props.existing !== null
 }
 
 function revokeStaged(): void {

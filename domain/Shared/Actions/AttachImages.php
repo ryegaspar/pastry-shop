@@ -74,7 +74,10 @@ class AttachImages
 	 */
 	private static function fileNameFor(UploadedFile $file): string
 	{
-		$stem = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+		$name = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+
+		// Shortens long names, so the preview's longer filename still fits.
+		$stem = Str::limit($name, 100, '');
 
 		return ($stem !== '' ? $stem : 'image') . '.' . self::FORMAT;
 	}

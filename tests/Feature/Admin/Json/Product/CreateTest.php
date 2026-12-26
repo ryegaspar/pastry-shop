@@ -85,6 +85,23 @@ test('an admin creates a product with its default variant, price and image', fun
 	]);
 });
 
+test('a product image with a very long filename is stored with its preview', function (): void {
+	Storage::fake('public');
+
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams([
+			'image' => UploadedFile::fake()->image(str_repeat('a', 250) . '.jpg'),
+		]))
+		->assertCreated();
+
+	$image = Product::sole()->getMedia('image')->sole();
+
+	Storage::disk('public')->assertExists([
+		$image->getPathRelativeToRoot(),
+		$image->getPathRelativeToRoot('preview'),
+	]);
+});
+
 test('a product can be created without an image', function (): void {
 	actingAsAdmin()
 		->postJson(route('admin.products.store'), validProductParams())

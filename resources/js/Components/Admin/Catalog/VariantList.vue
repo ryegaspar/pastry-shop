@@ -46,16 +46,26 @@ const confirm = useConfirm()
 const variants = ref<Variant[] | null>(null)
 const loadFailed = ref(false)
 
+/** Loads are numbered, so an answer that arrives after a newer one is ignored. */
+let lastStarted = 0
+let lastAnswered = 0
+
 async function loadVariants() {
+	const load = ++lastStarted
+
 	loadFailed.value = false
 
-	try {
-		const response = await axios.get<{ data: Variant[] }>(index.url(props.productId))
+	const loaded = await axios.get<{ data: Variant[] }>(index.url(props.productId))
+		.then(response => response.data.data)
+		.catch(() => null)
 
-		variants.value = response.data.data
-	} catch {
-		loadFailed.value = true
+	if (load < lastAnswered) {
+		return
 	}
+
+	lastAnswered = load
+	loadFailed.value = loaded === null
+	variants.value = loaded ?? variants.value
 }
 
 /** Variants being deleted; their actions stay disabled until the list has reloaded without them. */

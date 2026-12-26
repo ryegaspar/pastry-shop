@@ -21,7 +21,7 @@ class CategoryController extends Controller
 {
 	public function index(CategoryIndexQuery $query, Request $request): AnonymousResourceCollection
 	{
-		return CategoryResource::collection($query->paginate((int)$request->get('per_page', 50)));
+		return CategoryResource::collection($query->paginate($request->clamp('per_page', 1, 500, 50)));
 	}
 
 	public function store(StoreCategoryRequest $request): JsonResponse

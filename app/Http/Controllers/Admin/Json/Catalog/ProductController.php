@@ -22,7 +22,7 @@ class ProductController extends Controller
 {
 	public function index(ProductIndexQuery $query, Request $request): AnonymousResourceCollection
 	{
-		return ProductResource::collection($query->paginate((int)$request->get('per_page', 50)));
+		return ProductResource::collection($query->paginate($request->clamp('per_page', 1, 500, 50)));
 	}
 
 	public function store(StoreProductRequest $request): JsonResponse

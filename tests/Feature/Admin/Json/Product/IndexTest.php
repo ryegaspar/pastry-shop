@@ -118,3 +118,16 @@ test('a product search with a comma matches the whole text', function (): void {
 		->assertOk()
 		->assertJsonPath('data.*.name', ['Sausage, Red Pepper Focaccia']);
 });
+
+test('the number of products per page stays between 1 and 500', function (string $requested, int $used): void {
+	Product::factory()->create();
+
+	actingAsAdmin()
+		->getJson(route('admin.products.index', ['per_page' => $requested]))
+		->assertOk()
+		->assertJsonPath('meta.per_page', $used);
+})->with([
+	'below the minimum' => ['-1', 1],
+	'above the maximum' => ['9999', 500],
+	'not a number'      => ['abc', 50],
+]);
