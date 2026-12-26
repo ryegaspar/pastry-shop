@@ -116,6 +116,26 @@ test('a new image that is too large in pixels is refused and the old one stays',
 	Storage::disk('public')->assertExists($image->getPathRelativeToRoot());
 });
 
+test('a new image that cannot be opened is refused and nothing changes', function (): void {
+	Storage::fake('public');
+	$product = Product::factory()->create(['name' => 'Margherita']);
+	$image = AttachImages::replace($product, UploadedFile::fake()->image('old.jpg'), 'image');
+
+	actingAsAdmin()
+		->putJson(route('admin.products.update', $product), validProductUpdateParams($product, [
+			'name'  => 'Marinara',
+			'image' => truncatedPng(),
+		]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors([
+			'image' => "This image can't be read. It may be damaged or animated. Try another one.",
+		]);
+
+	expect($product->refresh()->name)->toBe('Margherita')
+		->and($product->getMedia('image')->sole()->is($image))->toBeTrue();
+	Storage::disk('public')->assertExists($image->getPathRelativeToRoot());
+});
+
 test('an admin removes a product\'s image', function (): void {
 	Storage::fake('public');
 	$product = Product::factory()->create();

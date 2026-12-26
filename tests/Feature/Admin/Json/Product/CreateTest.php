@@ -27,6 +27,25 @@ function validProductParams(array $overrides = []): array
 	];
 }
 
+/**
+ * A webp that shows the same picture in two frames.
+ */
+function animatedWebp(): UploadedFile
+{
+	$chunk = fn(string $name, string $data): string => $name . pack('V', strlen($data)) . $data;
+	$uint24 = fn(int $number): string => substr(pack('V', $number), 0, 3);
+
+	$picture = substr(UploadedFile::fake()->image('frame.webp', 10, 10)->getContent(), 12);
+	$size = $uint24(9) . $uint24(9);
+	$frame = $chunk('ANMF', $uint24(0) . $uint24(0) . $size . $uint24(100) . "\0" . $picture);
+
+	return UploadedFile::fake()->createWithContent('margherita.webp', $chunk('RIFF', 'WEBP'
+		. $chunk('VP8X', "\x02\0\0\0" . $size)
+		. $chunk('ANIM', "\0\0\0\0\0\0")
+		. $frame
+		. $frame));
+}
+
 test('a guest cannot create a product', function (): void {
 	postJson(route('admin.products.store'), validProductParams())->assertUnauthorized();
 
@@ -126,4 +145,20 @@ test('a product image can be at most 6000 pixels on each side', function (int $w
 })->with([
 	'too wide' => [6001, 10],
 	'too tall' => [10, 6001],
+]);
+
+test('a product image that cannot be opened is refused', function (UploadedFile $file): void {
+	Storage::fake('public');
+
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams(['image' => $file]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors([
+			'image' => "This image can't be read. It may be damaged or animated. Try another one.",
+		]);
+
+	assertDatabaseCount('products', 0);
+})->with([
+	'a png cut off halfway' => fn() => truncatedPng(),
+	'an animated webp'      => fn() => animatedWebp(),
 ]);
