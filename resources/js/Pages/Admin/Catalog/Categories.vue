@@ -30,14 +30,16 @@ const categoryModalRef = ref<InstanceType<typeof CategoryModal> | null>(null)
 const toast = useToast()
 const confirm = useConfirm()
 
-/** The row being edited, so its card can be replaced in place once the update succeeds. */
-let editingIndex: number | null = null
-
 const dt = useDatatable<Category>(index, { sort: 'name' }, 'id')
 const {
 	dtLoading, dtTotalRecords,
 	dtNumRows, dtData, rowEffectClass
 } = dt
+
+/** Where a category's row is now, as rows can move while a dialog or request is open. */
+function rowIndexOf(id: number): number {
+	return dtData.value.findIndex(row => row.id === id)
+}
 
 /** CategoryIndexQuery allows sorting on `name` and `created_at`. */
 const sortOptions: SortOption[] = [
@@ -74,8 +76,7 @@ function addCategory() {
 	categoryModalRef.value?.showModal()
 }
 
-function editCategory(category: Category, rowIndex: number) {
-	editingIndex = rowIndex
+function editCategory(category: Category) {
 	categoryModalRef.value?.showModal(category)
 }
 
@@ -84,9 +85,8 @@ function successSubmit(action: 'create' | 'update', message: string, payload: Ca
 		dt.loadData()
 	}
 
-	if (action === 'update' && editingIndex !== null) {
-		dt.changeRowAt(editingIndex, payload)
-		editingIndex = null
+	if (action === 'update') {
+		dt.changeRowAt(rowIndexOf(payload.id), payload)
 	}
 
 	toast.add({
@@ -109,7 +109,7 @@ function failSubmit(message: string) {
 /** Categories whose delete request is in flight; their row actions are disabled meanwhile. */
 const deletingIds = ref<Set<number>>(new Set())
 
-function deleteCategory(category: Category, rowIndex: number) {
+function deleteCategory(category: Category) {
 	confirm.require({
 		header: `Delete ${category.name}?`,
 		message: 'This cannot be undone.',
@@ -120,7 +120,7 @@ function deleteCategory(category: Category, rowIndex: number) {
 
 			axios.delete(destroy.url(category.id))
 				.then(() => {
-					dt.flashThenRemoveRowAt(rowIndex, 'danger')
+					dt.flashThenRemoveRowAt(rowIndexOf(category.id), 'danger')
 
 					toast.add({
 						severity: 'success',
@@ -145,19 +145,19 @@ function deleteCategory(category: Category, rowIndex: number) {
 }
 
 /** Edit opens CategoryModal rather than navigating, so it is a `command`, not an `href`. */
-function rowActions(item: Category, rowIndex: number): RowAction[] {
+function rowActions(item: Category): RowAction[] {
 	return [
 		{
 			label: 'Edit',
 			icon: 'fa-pen-to-square',
-			command: () => editCategory(item, rowIndex)
+			command: () => editCategory(item)
 		},
 		{
 			label: 'Delete',
 			icon: 'fa-trash-can',
 			severity: 'danger',
 			visible: item.canDelete,
-			command: () => deleteCategory(item, rowIndex)
+			command: () => deleteCategory(item)
 		}
 	]
 }
@@ -203,7 +203,7 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 				<template #skeleton>
 					<ReferenceSkeletonLoading />
 				</template>
-				<template #item="{ item, index }">
+				<template #item="{ item }">
 					<div class="grid grid-cols-12 overflow-hidden rounded-xl border border-surface bg-surface-0/80 dark:bg-surface-900/60">
 						<div class="col-span-12 flex min-w-0 flex-col gap-2 p-6 xl:col-span-10">
 							<div class="flex flex-wrap items-center gap-3">
@@ -220,7 +220,7 @@ function rowActions(item: Category, rowIndex: number): RowAction[] {
 							</p>
 						</div>
 						<div class="col-span-12 flex flex-col justify-center px-6 pb-6 xl:col-span-2 xl:pt-6">
-							<RowActions :actions="rowActions(item, index)"
+							<RowActions :actions="rowActions(item)"
 										:disabled="deletingIds.has(item.id)"
 							/>
 						</div>

@@ -8,10 +8,6 @@
  * an index key hands a flashing or removing row's DOM node to its neighbour once a delete
  * splices the array.
  *
- * The `index` handed to the `#item` slot is the row's position in `items`, which is what
- * `changeRowAt` / `flashThenRemoveRowAt` expect. That holds because DataView is not paginated
- * here — the Paginator below the list asks the server for the next page instead.
- *
  * Each card is `overflow-hidden rounded-xl` with no background of its own: the row flash paints
  * the card's background, so the page's panels must stay translucent for it to show through.
  * DataView's own content background is cleared for the same reason, and so the page background
@@ -36,7 +32,7 @@ const props = defineProps<{
 
 defineSlots<{
 	skeleton(): unknown
-	item(props: { item: T, index: number }): unknown
+	item(props: { item: T }): unknown
 }>()
 
 /*
@@ -82,13 +78,12 @@ const showSkeleton = computed(() => props.loading || !hasLoaded.value)
 			</template>
 			<template #list>
 				<div class="flex flex-col gap-4">
-					<div v-for="(item, index) in items"
+					<div v-for="item in items"
 						 :key="String(item[dataKey])"
 						 :class="['overflow-hidden rounded-xl', rowClass(item)]"
 					>
 						<slot name="item"
 							  :item="item"
-							  :index="index"
 						/>
 					</div>
 				</div>

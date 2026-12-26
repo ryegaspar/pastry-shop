@@ -21,6 +21,14 @@ export function isAcceptedImage(file: File): boolean {
 	return acceptedImageMimeTypes.includes(file.type)
 }
 
+/** The largest image an upload accepts, in MB. Must stay in step with the `max:` rule on the server's image fields. */
+export const maxImageSizeMb = 5
+
+/** Whether a file is small enough for the server to accept. */
+export function isAcceptedImageSize(file: File): boolean {
+	return file.size <= maxImageSizeMb * 1024 * 1024
+}
+
 /** Bytes in a readable unit, e.g. 1572864 → "1.5 MB". */
 export function formatFileSize(bytes: number): string {
 	if (bytes < 1024) {

@@ -34,14 +34,16 @@ const productUpdateModalRef = ref<InstanceType<typeof ProductUpdateModal> | null
 const toast = useToast()
 const confirm = useConfirm()
 
-/** The row being edited, so its card can be replaced in place once the update succeeds. */
-let editingIndex: number | null = null
-
 const dt = useDatatable<Product>(index, { sort: 'name' }, 'id')
 const {
 	dtLoading, dtTotalRecords,
 	dtNumRows, dtData, rowEffectClass
 } = dt
+
+/** Where a product's row is now, as rows can move while a dialog or request is open. */
+function rowIndexOf(id: number): number {
+	return dtData.value.findIndex(row => row.id === id)
+}
 
 /** ProductIndexQuery allows sorting on `name` and `created_at`. */
 const sortOptions: SortOption[] = [
@@ -80,8 +82,7 @@ function addProduct() {
 	productCreateModalRef.value?.showModal()
 }
 
-function editProduct(product: Product, rowIndex: number) {
-	editingIndex = rowIndex
+function editProduct(product: Product) {
 	productUpdateModalRef.value?.showModal(product)
 }
 
@@ -91,11 +92,7 @@ function productCreated(message: string) {
 }
 
 function productUpdated(message: string, payload: Product) {
-	if (editingIndex !== null) {
-		dt.changeRowAt(editingIndex, payload)
-		editingIndex = null
-	}
-
+	dt.changeRowAt(rowIndexOf(payload.id), payload)
 	successToast(message)
 }
 
@@ -120,7 +117,7 @@ function errorToast(message: string) {
 /** Products whose delete request is in flight; their row actions are disabled meanwhile. */
 const deletingIds = ref<Set<number>>(new Set())
 
-function deleteProduct(product: Product, rowIndex: number) {
+function deleteProduct(product: Product) {
 	confirm.require({
 		header: `Delete ${product.name}?`,
 		message: `This also deletes its ${product.variants_count} variants and their price history.`,
@@ -131,7 +128,7 @@ function deleteProduct(product: Product, rowIndex: number) {
 
 			axios.delete(destroy.url(product.id))
 				.then(() => {
-					dt.flashThenRemoveRowAt(rowIndex, 'danger')
+					dt.flashThenRemoveRowAt(rowIndexOf(product.id), 'danger')
 					successToast('Product deleted.')
 				})
 				.catch(error => {
@@ -145,7 +142,7 @@ function deleteProduct(product: Product, rowIndex: number) {
 }
 
 /** Edit opens ProductUpdateModal rather than navigating, so it is a `command`, not an `href`. */
-function rowActions(item: Product, rowIndex: number): RowAction[] {
+function rowActions(item: Product): RowAction[] {
 	return [
 		{
 			label: 'Details',
@@ -155,13 +152,13 @@ function rowActions(item: Product, rowIndex: number): RowAction[] {
 		{
 			label: 'Edit',
 			icon: 'fa-pen-to-square',
-			command: () => editProduct(item, rowIndex)
+			command: () => editProduct(item)
 		},
 		{
 			label: 'Delete',
 			icon: 'fa-trash-can',
 			severity: 'danger',
-			command: () => deleteProduct(item, rowIndex)
+			command: () => deleteProduct(item)
 		}
 	]
 }
@@ -202,7 +199,7 @@ function rowActions(item: Product, rowIndex: number): RowAction[] {
 				<template #skeleton>
 					<ReferenceSkeletonLoading leading="avatar" />
 				</template>
-				<template #item="{ item, index: rowIndex }">
+				<template #item="{ item }">
 					<div class="flex flex-col gap-4 rounded-xl border border-surface bg-surface-0/80 p-6 sm:flex-row sm:items-center dark:bg-surface-900/60">
 						<div class="flex min-w-0 flex-1 items-center gap-4">
 							<img v-if="item.preview_url"
@@ -228,7 +225,7 @@ function rowActions(item: Product, rowIndex: number): RowAction[] {
 							</div>
 						</div>
 						<span class="shrink-0 text-lg font-semibold">{{ toPriceRangeFromCents(item.price) }}</span>
-						<RowActions :actions="rowActions(item, rowIndex)"
+						<RowActions :actions="rowActions(item)"
 									:disabled="deletingIds.has(item.id)"
 						/>
 					</div>

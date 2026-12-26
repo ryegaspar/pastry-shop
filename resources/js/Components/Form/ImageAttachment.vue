@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
-	acceptedImageAccept, acceptedImageLabelText, formatFileSize, isAcceptedImage
+	acceptedImageAccept, acceptedImageLabelText, formatFileSize,
+	isAcceptedImage, isAcceptedImageSize, maxImageSizeMb
 } from '@/Helpers/ImageFormats'
 import {
 	computed, onBeforeUnmount, ref, watch
@@ -49,6 +50,12 @@ function stage(candidate: File | undefined): void {
 
 	if (!isAcceptedImage(candidate)) {
 		rejection.value = `That file is not supported. Use ${acceptedImageLabelText}.`
+
+		return
+	}
+
+	if (!isAcceptedImageSize(candidate)) {
+		rejection.value = `That file is too large. Use one up to ${maxImageSizeMb} MB.`
 
 		return
 	}
@@ -154,7 +161,7 @@ onBeforeUnmount(revokeStaged)
 				<span class="mt-1 text-sm">
 					Drop {{ label.toLowerCase() }} here or <span class="text-primary underline">browse</span>
 				</span>
-				<span class="mt-0.5 text-xs text-muted-color">{{ acceptedImageLabelText }}, up to 5 MB</span>
+				<span class="mt-0.5 text-xs text-muted-color">{{ acceptedImageLabelText }}, up to {{ maxImageSizeMb }} MB</span>
 			</label>
 		</div>
 
