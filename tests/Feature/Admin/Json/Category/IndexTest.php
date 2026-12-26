@@ -39,6 +39,15 @@ test('categories can be searched by name', function (): void {
 		->assertJsonPath('data.*.name', ['Focaccia']);
 });
 
+test('a category search with a comma matches the whole text', function (): void {
+	Category::factory()->create(['name' => 'Muffins, Scones']);
+
+	actingAsAdmin()
+		->getJson(route('admin.categories.index', ['filter' => ['search' => 'Muffins, Scones']]))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Muffins, Scones']);
+});
+
 test('each category counts its products and can be deleted only without any', function (): void {
 	Product::factory()->count(2)->for(Category::firstWhere('name', 'Focaccia'))->create();
 

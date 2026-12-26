@@ -85,3 +85,19 @@ test('a price must be at least one cent', function (): void {
 
 	expect($this->regular->prices()->count())->toBe(1);
 });
+
+test('a price can be as high as the limit', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.variants.prices.store', $this->regular), validPriceParams(['amount' => 99_999_999]))
+		->assertCreated()
+		->assertJsonPath('data.amount', 99_999_999);
+});
+
+test('a price over the limit is refused with the limit in dollars', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.variants.prices.store', $this->regular), validPriceParams(['amount' => 100_000_000]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors(['amount' => 'The price can be at most $999,999.99.']);
+
+	expect($this->regular->prices()->count())->toBe(1);
+});

@@ -117,6 +117,7 @@ test('a product needs a valid category and price', function (string $field, mixe
 	'no category'             => ['category_id', null],
 	'a category that is gone' => ['category_id', 999999],
 	'a price of zero'         => ['amount', 0],
+	'a price over the limit'  => ['amount', 100_000_000],
 ]);
 
 test('a product image must be a jpg, png or webp of at most 5 MB', function (UploadedFile $file): void {

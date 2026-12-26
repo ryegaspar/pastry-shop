@@ -108,3 +108,13 @@ test('products can be searched by name', function (): void {
 		->assertOk()
 		->assertJsonPath('data.*.name', ['Margherita']);
 });
+
+test('a product search with a comma matches the whole text', function (): void {
+	Product::factory()->create(['name' => 'Sausage, Red Pepper Focaccia']);
+	Product::factory()->create(['name' => 'Artichoke & Red Pepper Focaccia']);
+
+	actingAsAdmin()
+		->getJson(route('admin.products.index', ['filter' => ['search' => 'Sausage, Red Pepper']]))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Sausage, Red Pepper Focaccia']);
+});

@@ -87,6 +87,18 @@ test('the active price cannot be switched off', function (): void {
 	expect($this->activePrice->refresh()->active)->toBeTrue();
 });
 
+test('a price cannot be raised over the limit', function (): void {
+	actingAsAdmin()
+		->putJson(
+			route('admin.prices.update', $this->activePrice),
+			validPriceUpdateParams($this->activePrice, ['amount' => 100_000_000]),
+		)
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors('amount');
+
+	expect($this->activePrice->refresh()->amount)->toBe(750);
+});
+
 test('a price made active after the request was validated stays active', function (): void {
 	// Loaded while inactive, as the request's price is, then made active by someone else's save.
 	$stalePrice = Price::findOrFail($this->oldPrice->id);

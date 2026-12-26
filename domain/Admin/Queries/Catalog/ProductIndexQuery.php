@@ -19,7 +19,8 @@ class ProductIndexQuery extends QueryBuilder
 		parent::__construct(Product::query()->with(['category', 'media', 'variants.activePrice']));
 
 		$this->allowedFilters(
-			AllowedFilter::partial('search', 'name'),
+			// Searches for the text as typed, commas included.
+			AllowedFilter::partial('search', 'name')->delimiter(''),
 			AllowedFilter::exact('category', 'category_id'),
 			AllowedFilter::exact('is_active'),
 		)

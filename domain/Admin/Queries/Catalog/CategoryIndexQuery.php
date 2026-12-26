@@ -19,7 +19,8 @@ class CategoryIndexQuery extends QueryBuilder
 		parent::__construct(Category::query()->withCount('products'));
 
 		$this->allowedFilters(
-			AllowedFilter::partial('search', 'name'),
+			// Searches for the text as typed, commas included.
+			AllowedFilter::partial('search', 'name')->delimiter(''),
 		)
 			->allowedSorts('name', 'created_at')
 			->defaultSort('name');

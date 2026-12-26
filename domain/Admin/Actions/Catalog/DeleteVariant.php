@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Admin\Actions\Catalog;
 
 use Domain\Shared\Concerns\Actions;
+use Domain\Shared\Exceptions\ActionCannotExecuteException;
 use Domain\Shared\Models\Variant;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Deletes a variant with its price history, unless it is its product's only one. Load `product` with its
@@ -19,7 +21,19 @@ class DeleteVariant extends Actions
 
 	protected function handle(): ?static
 	{
-		$this->variant->delete();
+		DB::transaction(function (): void {
+			$variants = Variant::query()
+				->where('product_id', $this->variant->product_id)
+				->lockForUpdate()
+				->get();
+
+			// Another delete may have left this as the only variant before the lock was held.
+			if ($variants->except([$this->variant->id])->isEmpty()) {
+				throw (new ActionCannotExecuteException())->setError('last_variant');
+			}
+
+			$this->variant->delete();
+		});
 
 		return $this;
 	}

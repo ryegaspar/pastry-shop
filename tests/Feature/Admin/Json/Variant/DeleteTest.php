@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Domain\Admin\Actions\Catalog\DeleteVariant;
+use Domain\Shared\Exceptions\ActionCannotExecuteException;
 use Domain\Shared\Models\Price;
 use Domain\Shared\Models\Product;
 use Domain\Shared\Models\Variant;
@@ -50,4 +52,16 @@ test('a product\'s only variant cannot be deleted', function (): void {
 		->assertJsonPath('message', 'A product needs at least one variant.');
 
 	assertModelExists($regular);
+});
+
+test('a variant that became the only one after it was checked is kept', function (): void {
+	// Counted while the product had two variants, then the other is deleted by someone else.
+	$product = Product::factory()->has(Variant::factory()->count(2))->create();
+	$staleVariant = Variant::with(['product' => fn($query) => $query->withCount('variants')])
+		->findOrFail($product->variants()->first()->id);
+	$product->variants()->whereKeyNot($staleVariant->id)->delete();
+
+	expect(fn() => DeleteVariant::execute($staleVariant))->toThrow(ActionCannotExecuteException::class);
+
+	assertModelExists($staleVariant);
 });

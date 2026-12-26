@@ -92,3 +92,14 @@ test('a variant needs a price', function (): void {
 
 	assertDatabaseCount('variants', 1);
 });
+
+test('a variant\'s price cannot be over the limit', function (): void {
+	$product = Product::factory()->create();
+
+	actingAsAdmin()
+		->postJson(route('admin.products.variants.store', $product), validVariantParams(['amount' => 100_000_000]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors('amount');
+
+	assertDatabaseCount('variants', 1);
+});
