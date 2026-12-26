@@ -56,14 +56,14 @@ onBeforeUnmount(() => desktopMedia?.removeEventListener('change', closeDrawer))
 	<div class="flex min-h-screen bg-surface-50 text-color dark:bg-surface-950">
 		<Toast />
 		<div class="app-sidebar-column shrink-0">
-			<aside class="app-sidebar sticky top-0 h-screen border-r border-surface bg-(--p-content-background)">
+			<aside class="app-sidebar app-sidebar-colors sticky top-0 h-screen border-r border-surface bg-(--p-content-background)">
 				<AppSidebar :collapsed="isSidebarCollapsed"
 							@toggle="toggleSidebar"
 				/>
 			</aside>
 		</div>
 		<Drawer v-model:visible="isDrawerVisible"
-				class="!w-[264px]"
+				class="app-sidebar-colors !w-[264px]"
 		>
 			<template #container>
 				<AppSidebar in-drawer

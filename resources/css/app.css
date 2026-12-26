@@ -60,3 +60,35 @@ html.sidebar-collapsed .app-sidebar {
 		display: none;
 	}
 }
+
+/*
+ * The black sidebar, shared by the desktop column and the mobile drawer. It re-colours the PrimeVue
+ * tokens for everything inside. Pairs are `light-dark(light, dark)`; single values suit both modes.
+ */
+.app-sidebar-colors {
+	--p-content-background: light-dark(#1f1a15, #0b0a09);
+	--p-content-border-color: light-dark(#1f1a15, #282622);
+	--p-content-hover-background: light-dark(#302921, #1c1b18);
+	--p-drawer-background: light-dark(#1f1a15, #0b0a09);
+	--p-drawer-border-color: light-dark(#1f1a15, #282622);
+	--p-drawer-color: #f8f6f1;
+	--p-text-color: #f8f6f1;
+	--p-text-hover-color: #ffffff;
+	--p-text-muted-color: #b5b0a5;
+	--p-highlight-background: light-dark(#40341f, #3b3420);
+	--p-highlight-color: #fcf4da;
+	--p-primary-color: #e6bb45;
+	--p-primary-contrast-color: #1a1917;
+	--p-button-text-secondary-color: #b5b0a5;
+	--p-button-text-secondary-hover-background: light-dark(#302921, #1c1b18);
+	--p-button-text-secondary-active-background: light-dark(#40341f, #3b3420);
+	--p-togglebutton-background: light-dark(#120f0c, #1c1b18);
+	--p-togglebutton-checked-background: light-dark(#120f0c, #1c1b18);
+	--p-togglebutton-hover-background: light-dark(#120f0c, #1c1b18);
+	--p-togglebutton-border-color: light-dark(#120f0c, #1c1b18);
+	--p-togglebutton-checked-border-color: light-dark(#120f0c, #1c1b18);
+	--p-togglebutton-color: #b5b0a5;
+	--p-togglebutton-hover-color: #f8f6f1;
+	--p-togglebutton-checked-color: #fcf4da;
+	--p-togglebutton-content-checked-background: light-dark(#40341f, #3b3420);
+}
