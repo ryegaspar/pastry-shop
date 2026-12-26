@@ -24,6 +24,11 @@ export function toCurrencyFromCents(cents: number): string {
 	return toCurrency(cents / 100)
 }
 
+/** Dollars from a form as whole cents. Rounded because 19.99 * 100 is 1998.9999999999998. */
+export function toCents(dollars: number | null): number | null {
+	return dollars === null ? null : Math.round(dollars * 100)
+}
+
 /**
  * A product's lowest and highest price in cents for display, e.g. [700, 3300] → "$7.00 – $33.00".
  * One amount when both are the same, a dash when there is no price.

@@ -15,7 +15,7 @@ import axios from 'axios'
 import { destroy } from '@/routes/admin/prices'
 import { ref } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
+import useToasts from '@/Composables/useToasts'
 
 const props = defineProps<{
 	prices: readonly Price[]
@@ -30,7 +30,9 @@ const emit = defineEmits<{
 	deleted: []
 }>()
 
-const toast = useToast()
+const {
+	successToast, errorToast 
+} = useToasts()
 const confirm = useConfirm()
 
 /** Prices being deleted. A deleted one stays here, so its actions are off until the reload drops it. */
@@ -49,22 +51,12 @@ function deletePrice(price: Price) {
 
 			axios.delete(destroy.url(price.id))
 				.then(() => {
-					toast.add({
-						severity: 'success',
-						summary: 'Success',
-						detail: 'Price deleted.',
-						life: 3000
-					})
+					successToast('Price deleted.')
 					emit('deleted')
 				})
 				.catch(error => {
 					deletingIds.value.delete(price.id)
-					toast.add({
-						severity: 'error',
-						summary: 'Error',
-						detail: toErrorMessage(error),
-						life: 3000
-					})
+					errorToast(toErrorMessage(error))
 				})
 		}
 	})

@@ -27,11 +27,13 @@ import Tag from 'primevue/tag'
 import axios from 'axios'
 import { ref } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
+import useToasts from '@/Composables/useToasts'
 
 const productCreateModalRef = ref<InstanceType<typeof ProductCreateModal> | null>(null)
 const productUpdateModalRef = ref<InstanceType<typeof ProductUpdateModal> | null>(null)
-const toast = useToast()
+const {
+	successToast, errorToast 
+} = useToasts()
 const confirm = useConfirm()
 
 const dt = useDatatable<Product>(index, { sort: 'name' }, 'id')
@@ -94,24 +96,6 @@ function productCreated(message: string) {
 function productUpdated(message: string, payload: Product) {
 	dt.changeRowAt(rowIndexOf(payload.id), payload)
 	successToast(message)
-}
-
-function successToast(message: string) {
-	toast.add({
-		severity: 'success',
-		summary: 'Success',
-		detail: message,
-		life: 3000
-	})
-}
-
-function errorToast(message: string) {
-	toast.add({
-		severity: 'error',
-		summary: 'Error',
-		detail: message,
-		life: 3000
-	})
 }
 
 /** Products whose delete request is in flight; their row actions are disabled meanwhile. */

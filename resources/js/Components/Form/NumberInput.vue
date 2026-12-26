@@ -16,12 +16,12 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-	'update:modelValue': [value: number]
+	'update:modelValue': [value: number | null]
 }>()
 
-/** `value` is typed `string | number | undefined` upstream, but InputNumber parses before emitting. */
+/** Passes on the number as it is typed, or null once the field is cleared. */
 function writeModel(event: InputNumberInputEvent): void {
-	emit('update:modelValue', event.value as number)
+	emit('update:modelValue', event.value as number | null)
 }
 </script>
 

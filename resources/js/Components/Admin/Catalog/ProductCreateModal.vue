@@ -12,6 +12,7 @@ import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/products'
+import { toCents } from '@/Helpers/Helpers'
 import useCategoryOptions from '@/Composables/useCategoryOptions'
 import { useForm } from '@ryegaspar/wirevue'
 
@@ -68,12 +69,7 @@ function submitForm() {
 		return
 	}
 
-	form.post<ProductSaved>(store.url(), {
-		dataOverrides: {
-			// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
-			amount: form.amount === null ? null : Math.round(form.amount * 100)
-		}
-	})
+	form.post<ProductSaved>(store.url(), { dataOverrides: { amount: toCents(form.amount) } })
 		.onSuccess(response => {
 			closeModal()
 			emit('success-submit', response.message, response.data)

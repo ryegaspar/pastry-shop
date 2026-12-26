@@ -11,6 +11,7 @@ import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/variants/prices'
+import { toCents } from '@/Helpers/Helpers'
 import { update } from '@/routes/admin/prices'
 import { useForm } from '@ryegaspar/wirevue'
 
@@ -57,12 +58,7 @@ function submitForm() {
 		return
 	}
 
-	const options = {
-		dataOverrides: {
-			// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
-			amount: form.amount === null ? null : Math.round(form.amount * 100)
-		}
-	}
+	const options = { dataOverrides: { amount: toCents(form.amount) } }
 
 	const request = editing.value === null
 		? form.post<PriceSaved>(store.url(variant.value.id), options)

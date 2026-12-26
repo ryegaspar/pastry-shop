@@ -10,6 +10,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import type { Variant } from '@/types/catalog'
 import { ref } from 'vue'
 import { store } from '@/routes/admin/products/variants'
+import { toCents } from '@/Helpers/Helpers'
 import { update } from '@/routes/admin/variants'
 import { useForm } from '@ryegaspar/wirevue'
 
@@ -62,12 +63,7 @@ function submitForm() {
 	}
 
 	const request = editingId.value === null
-		? form.post<VariantSaved>(store.url(props.productId), {
-			dataOverrides: {
-				// Rounded because 19.99 * 100 is 1998.9999999999998, and the server takes whole cents.
-				amount: form.amount === null ? null : Math.round(form.amount * 100)
-			}
-		})
+		? form.post<VariantSaved>(store.url(props.productId), { dataOverrides: { amount: toCents(form.amount) } })
 		: form.put<VariantSaved>(update.url(editingId.value), {
 			only: [
 				'name', 'description', 'is_active'

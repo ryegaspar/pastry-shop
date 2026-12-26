@@ -35,7 +35,7 @@ const totalRecords = computed(() => props.dtTotalRecords ?? 0)
 			   @page="$emit('change', $event)"
 	>
 		<template #start="{state}">
-			Showing {{ state.first + 1 }} -
+			Showing {{ totalRecords === 0 ? 0 : state.first + 1 }} -
 			{{ (state.first + state.rows) >= totalRecords ? totalRecords : (state.first + state.rows) }} of
 			{{ totalRecords }}
 		</template>

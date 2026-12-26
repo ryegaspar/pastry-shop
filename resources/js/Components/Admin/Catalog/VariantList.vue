@@ -25,7 +25,7 @@ import axios from 'axios'
 import { destroy } from '@/routes/admin/variants'
 import { index } from '@/routes/admin/products/variants'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
+import useToasts from '@/Composables/useToasts'
 
 const props = defineProps<{ productId: number }>()
 
@@ -39,7 +39,9 @@ const emit = defineEmits<{
 /** For the page to call after it saves a variant or a price. */
 defineExpose({ reload: loadVariants })
 
-const toast = useToast()
+const {
+	successToast, errorToast 
+} = useToasts()
 const confirm = useConfirm()
 
 /** Null until the first load succeeds. A reload keeps the current list on screen meanwhile. */
@@ -82,23 +84,13 @@ function deleteVariant(variant: Variant) {
 
 			axios.delete(destroy.url(variant.id))
 				.then(() => {
-					toast.add({
-						severity: 'success',
-						summary: 'Success',
-						detail: 'Variant deleted.',
-						life: 3000
-					})
+					successToast('Variant deleted.')
 
 					// The whole list, because the variant left behind may now be the only one.
 					return loadVariants()
 				})
 				.catch(error => {
-					toast.add({
-						severity: 'error',
-						summary: 'Error',
-						detail: toErrorMessage(error),
-						life: 3000
-					})
+					errorToast(toErrorMessage(error))
 				})
 				.finally(() => {
 					deletingIds.value.delete(variant.id)

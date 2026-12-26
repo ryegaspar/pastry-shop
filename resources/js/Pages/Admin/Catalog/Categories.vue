@@ -24,10 +24,12 @@ import axios from 'axios'
 import { ref } from 'vue'
 import { toErrorMessage } from '@/Helpers/Helpers'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
+import useToasts from '@/Composables/useToasts'
 
 const categoryModalRef = ref<InstanceType<typeof CategoryModal> | null>(null)
-const toast = useToast()
+const {
+	successToast, errorToast 
+} = useToasts()
 const confirm = useConfirm()
 
 const dt = useDatatable<Category>(index, { sort: 'name' }, 'id')
@@ -89,21 +91,7 @@ function successSubmit(action: 'create' | 'update', message: string, payload: Ca
 		dt.changeRowAt(rowIndexOf(payload.id), payload)
 	}
 
-	toast.add({
-		severity: 'success',
-		summary: 'Success',
-		detail: message,
-		life: 3000
-	})
-}
-
-function failSubmit(message: string) {
-	toast.add({
-		severity: 'error',
-		summary: 'Error',
-		detail: message,
-		life: 3000
-	})
+	successToast(message)
 }
 
 /** Categories whose delete request is in flight; their row actions are disabled meanwhile. */
@@ -122,20 +110,10 @@ function deleteCategory(category: Category) {
 				.then(() => {
 					dt.flashThenRemoveRowAt(rowIndexOf(category.id), 'danger')
 
-					toast.add({
-						severity: 'success',
-						summary: 'Success',
-						detail: 'Category deleted.',
-						life: 3000
-					})
+					successToast('Category deleted.')
 				})
 				.catch(error => {
-					toast.add({
-						severity: 'error',
-						summary: 'Error',
-						detail: toErrorMessage(error),
-						life: 3000
-					})
+					errorToast(toErrorMessage(error))
 				})
 				.finally(() => {
 					deletingIds.value.delete(category.id)
@@ -237,7 +215,7 @@ function rowActions(item: Category): RowAction[] {
 
 		<CategoryModal ref="categoryModalRef"
 					   @success-submit="successSubmit"
-					   @fail-submit="failSubmit"
+					   @fail-submit="errorToast"
 		/>
 	</div>
 </template>

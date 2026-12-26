@@ -14,7 +14,7 @@ import VariantList from '@/Components/Admin/Catalog/VariantList.vue'
 import VariantModal from '@/Components/Admin/Catalog/VariantModal.vue'
 import { products } from '@/routes/admin'
 import { ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
+import useToasts from '@/Composables/useToasts'
 
 const props = defineProps<{ product: Product }>()
 
@@ -22,7 +22,9 @@ const priceModalRef = ref<InstanceType<typeof PriceModal> | null>(null)
 const productUpdateModalRef = ref<InstanceType<typeof ProductUpdateModal> | null>(null)
 const variantListRef = ref<InstanceType<typeof VariantList> | null>(null)
 const variantModalRef = ref<InstanceType<typeof VariantModal> | null>(null)
-const toast = useToast()
+const {
+	successToast, errorToast 
+} = useToasts()
 
 function editProduct() {
 	productUpdateModalRef.value?.showModal(props.product)
@@ -57,24 +59,6 @@ function editPrice(variant: Variant, price: Price) {
 function reloadVariants(message: string) {
 	variantListRef.value?.reload()
 	successToast(message)
-}
-
-function successToast(message: string) {
-	toast.add({
-		severity: 'success',
-		summary: 'Success',
-		detail: message,
-		life: 3000
-	})
-}
-
-function errorToast(message: string) {
-	toast.add({
-		severity: 'error',
-		summary: 'Error',
-		detail: message,
-		life: 3000
-	})
 }
 </script>
 
