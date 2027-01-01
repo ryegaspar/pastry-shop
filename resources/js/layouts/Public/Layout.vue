@@ -3,7 +3,7 @@ import {
 	Link, router, usePage
 } from '@inertiajs/vue3'
 import {
-	home, logout, menu
+	contact, home, logout, menu
 } from '@/routes/public'
 import ColorModeMenu from '@/Components/Public/ColorModeMenu.vue'
 import Logo from '@/Components/Public/Logo.vue'
@@ -30,18 +30,23 @@ const shop = computed(() => page.props.shop)
 		</p>
 
 		<header class="on-black bg-shop-black text-surface-0">
-			<nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
+			<nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-5 py-4 sm:gap-x-6 sm:px-8">
 				<Link :href="home.url()"
-					  class="flex items-center gap-3"
+					  class="flex items-center gap-2 sm:gap-3"
 				>
-					<Logo class="h-8 text-shop-gold" />
-					<span class="font-display text-xl font-medium whitespace-nowrap">{{ shop.name }}</span>
+					<Logo class="h-6 text-shop-gold sm:h-8" />
+					<span class="font-display text-base font-medium whitespace-nowrap sm:text-xl">{{ shop.name }}</span>
 				</Link>
-				<div class="ml-auto flex min-w-0 items-center gap-4">
+				<div class="ml-auto flex min-w-0 items-center gap-3 sm:gap-4">
 					<Link :href="menu.url()"
 						  class="hover:text-shop-gold"
 					>
 						Menu
+					</Link>
+					<Link :href="contact.url()"
+						  class="hover:text-shop-gold"
+					>
+						Contact
 					</Link>
 					<template v-if="customer">
 						<span class="max-w-40 truncate text-surface-300">{{ customer.name }}</span>

@@ -3,16 +3,23 @@ import {
 	Head, usePage
 } from '@inertiajs/vue3'
 import type { Component } from 'vue'
+import DolciSection from '@/Components/Public/Menu/DolciSection.vue'
+import FeatureSection from '@/Components/Public/Menu/FeatureSection.vue'
 import FocacciaSection from '@/Components/Public/Menu/FocacciaSection.vue'
 import MenuListSection from '@/Components/Public/Menu/MenuListSection.vue'
 import type { MenuSection } from '@/types/menu'
 import MenuSectionNav from '@/Components/Public/Menu/MenuSectionNav.vue'
+import PreOrderBand from '@/Components/Public/PreOrderBand.vue'
 import { computed } from 'vue'
 
 defineProps<{ sections: MenuSection[] }>()
 
 /* Layouts without a component of their own use the plain list. */
-const layouts: Partial<Record<MenuSection['layout'], Component>> = { sizes: FocacciaSection }
+const layouts: Partial<Record<MenuSection['layout'], Component>> = {
+	sizes: FocacciaSection,
+	feature: FeatureSection,
+	dolci: DolciSection,
+}
 
 const page = usePage()
 const shop = computed(() => page.props.shop)
@@ -34,6 +41,7 @@ const shop = computed(() => page.props.shop)
 					   :section="section"
 					   class="scroll-mt-14"
 			/>
+			<PreOrderBand />
 		</template>
 		<div v-else
 			 class="mx-auto max-w-7xl px-5 py-20 text-lg sm:px-8"
