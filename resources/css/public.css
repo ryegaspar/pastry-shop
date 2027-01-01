@@ -10,11 +10,21 @@
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 
+/* Self-hosted fonts. `opsz` lets Bodoni Moda's thin strokes thicken at small sizes. */
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/instrument-sans';
+
 /* See app.css: imported into `base` because publicApp.ts sets `autoAddCss = false`. */
 @import '@fortawesome/fontawesome-svg-core/styles.css' layer(base);
 
 /* `dark:` follows the `.app-dark` class on <html> (PrimeVue's darkModeSelector), not the OS. */
 @custom-variant dark (&:where(.app-dark, .app-dark *));
+
+/* Instrument Sans for all text, and `font-display` (Bodoni Moda) for headings only. */
+@theme {
+	--font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Bodoni Moda Variable', Didot, Georgia, serif;
+}
 
 @layer base {
 	body {

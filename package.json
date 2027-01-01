@@ -10,6 +10,8 @@
         "typecheck": "vue-tsc --noEmit"
     },
     "dependencies": {
+        "@fontsource-variable/bodoni-moda": "^5.3.1",
+        "@fontsource-variable/instrument-sans": "^5.3.1",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
         "@fortawesome/free-brands-svg-icons": "^7.3.1",
         "@fortawesome/free-regular-svg-icons": "^7.3.1",
