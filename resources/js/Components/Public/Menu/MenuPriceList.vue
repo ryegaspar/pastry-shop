@@ -11,7 +11,9 @@ defineProps<{
 	heading: 'h3' | 'h4'
 }>()
 
-const isSoldInOneForm = (variants: MenuVariant[]) => variants.length === 1 && variants[0]?.name === 'Default'
+/** Whether a price is all there is to show: one variant, with no name or description for customers. */
+const hasOnlyPrice = (variants: MenuVariant[]) => variants.length === 1
+	&& variants[0]?.name === 'Default' && !variants[0].description
 </script>
 
 <template>
@@ -32,7 +34,7 @@ const isSoldInOneForm = (variants: MenuVariant[]) => variants.length === 1 && va
 					{{ product.description }}
 				</p>
 			</div>
-			<p v-if="isSoldInOneForm(product.variants)"
+			<p v-if="hasOnlyPrice(product.variants)"
 			   class="text-lg font-semibold"
 			>
 				{{ toCurrencyFromCents(product.variants[0]!.price) }}

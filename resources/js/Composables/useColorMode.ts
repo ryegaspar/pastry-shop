@@ -8,9 +8,9 @@ const darkQuery = '(prefers-color-scheme: dark)'
 const oneYear = 60 * 60 * 24 * 365
 
 /*
- * One state for the whole page, so every control (the sidebar column and the drawer's copy) shows
- * the same mode. It is only ever written in the browser: on the SSR server a module-level ref would
- * be shared between requests, so there it keeps its defaults.
+ * One state for the whole page, so every colour-mode control on it shows the same mode. It is only
+ * ever written in the browser: on the SSR server a module-level ref would be shared between
+ * requests, so there it keeps its defaults.
  */
 const mode = ref<ColorMode>('system')
 const prefersDark = ref(false)

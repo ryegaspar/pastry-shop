@@ -19,12 +19,7 @@
             </script>
         @endif
 
-        {{--
-            The public area is server-rendered, so the two fonts the first paint needs are preloaded.
-            Vite::asset() gives the same hashed URL the stylesheet uses. `crossorigin` is required:
-            fonts are fetched in CORS mode even from the same origin, so a preload without it
-            doesn't match and the file downloads twice.
-        --}}
+        {{-- Loads the two main fonts early, so text shows in the right font sooner. `crossorigin` stops each file downloading twice. --}}
         <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') }}" crossorigin>
         <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2') }}" crossorigin>
 

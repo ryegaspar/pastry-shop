@@ -49,7 +49,11 @@ const shop = computed(() => page.props.shop)
 		>
 			<p>The menu is being updated. Please call us to order.</p>
 			<p class="mt-2 text-2xl font-semibold">
-				{{ shop.phone }}
+				<a :href="`tel:${shop.phone}`"
+				   class="text-primary underline underline-offset-4 hover:decoration-2"
+				>
+					{{ shop.phone }}
+				</a>
 			</p>
 		</div>
 	</div>
