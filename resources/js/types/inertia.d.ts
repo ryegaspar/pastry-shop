@@ -28,6 +28,15 @@ declare module '@inertiajs/core' {
 					email_verified_at: string | null
 				} | null
 			}
+			/** Public only: the shop's details, from config/shop.php. */
+			shop: {
+				name: string
+				address: string
+				phone: string
+				text_phone: string
+				hours: { days: string, open: string }[]
+				is_demo: boolean
+			}
 		}
 	}
 }

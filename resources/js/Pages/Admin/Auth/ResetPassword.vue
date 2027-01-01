@@ -38,7 +38,7 @@ function submit(): void {
 <template>
 	<Head title="Reset password" />
 
-	<AuthenticationCard>
+	<AuthenticationCard full-screen>
 		<template #title>
 			Choose a new password
 		</template>

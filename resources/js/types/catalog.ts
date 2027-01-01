@@ -4,6 +4,8 @@ export type Category = {
 	name: string
 	slug: string
 	description: string | null
+	/** Its place on the menu, lowest first. */
+	position: number
 	is_active: boolean
 	products_count: number
 	/** False while the category has products. */
@@ -22,6 +24,8 @@ export type Product = {
 	name: string
 	slug: string
 	description: string | null
+	/** Its place within its category, lowest first. */
+	position: number
 	is_active: boolean
 	category: CategoryOption
 	/** Both are null when the product has no image. */

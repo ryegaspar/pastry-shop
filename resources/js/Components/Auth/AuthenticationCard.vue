@@ -3,10 +3,16 @@
  * The centred card every sign-in, registration and password page renders in. Used by both areas,
  * so it carries no area's branding: pass the logo or app name through the `logo` slot.
  */
+defineProps<{
+	/** Centres the card in the whole window, for pages shown without a layout. */
+	fullScreen?: boolean
+}>()
 </script>
 
 <template>
-	<div class="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+	<div class="flex flex-col items-center justify-center px-4 py-12"
+		 :class="{ 'min-h-screen': fullScreen }"
+	>
 		<div v-if="$slots.logo"
 			 class="mb-6"
 		>

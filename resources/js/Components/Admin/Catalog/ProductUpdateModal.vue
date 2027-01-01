@@ -5,6 +5,7 @@ import ImageAttachment from '@/Components/Form/ImageAttachment.vue'
 import InputError from '@/Components/Form/InputError.vue'
 import InputLabel from '@/Components/Form/InputLabel.vue'
 import InputText from 'primevue/inputtext'
+import NumberInput from '@/Components/Form/NumberInput.vue'
 import type { Product } from '@/types/catalog'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
@@ -34,6 +35,7 @@ const form = useForm<{
 	category_id: number | null
 	name: string
 	description: string | null
+	position: number | null
 	is_active: boolean
 	/** A newly picked file; the saved image is `existingImage`. */
 	image: File | null
@@ -43,6 +45,7 @@ const form = useForm<{
 	category_id: null,
 	name: '',
 	description: null,
+	position: null,
 	is_active: true,
 	image: null,
 	remove_image: false
@@ -91,6 +94,7 @@ function showModal(product: Product) {
 		category_id: product.category.id,
 		name: product.name,
 		description: product.description,
+		position: product.position,
 		is_active: product.is_active
 	})
 	editingId.value = product.id
@@ -170,6 +174,21 @@ function closeModal() {
 					/>
 					<InputError class="mt-1"
 								:message="form.errors.description"
+					/>
+				</div>
+				<div>
+					<InputLabel for="position"
+								value="Position"
+								required
+					/>
+					<NumberInput v-model="form.position"
+								 input-id="position"
+								 class="mt-1 w-full"
+								 :min="1"
+								 :use-grouping="false"
+					/>
+					<InputError class="mt-1"
+								:message="form.errors.position"
 					/>
 				</div>
 				<div>

@@ -43,7 +43,7 @@ function rowIndexOf(id: number): number {
 	return dtData.value.findIndex(row => row.id === id)
 }
 
-/** CategoryIndexQuery allows sorting on `name` and `created_at`. */
+/** CategoryIndexQuery allows sorting on `name`, `created_at` and `position`. */
 const sortOptions: SortOption[] = [
 	{
 		label: 'Name (A–Z)',
@@ -52,6 +52,10 @@ const sortOptions: SortOption[] = [
 	{
 		label: 'Name (Z–A)',
 		value: '-name'
+	},
+	{
+		label: 'Menu order',
+		value: 'position'
 	},
 	{
 		label: 'Newest first',
@@ -189,6 +193,7 @@ function rowActions(item: Category): RowAction[] {
 								<Tag :severity="item.is_active ? 'success' : 'secondary'"
 									 :value="item.is_active ? 'Active' : 'Inactive'"
 								/>
+								<span class="text-sm text-muted-color">Position {{ item.position }}</span>
 								<span class="text-sm text-muted-color">{{ item.products_count }} products</span>
 							</div>
 							<p v-if="item.description"

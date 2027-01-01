@@ -23,6 +23,7 @@ class CreateProduct
 	 *     category_id: int,
 	 *     name: string,
 	 *     description?: string|null,
+	 *     position?: int|null,
 	 *     is_active: bool,
 	 *     image?: UploadedFile|null,
 	 *     amount: int
@@ -31,7 +32,7 @@ class CreateProduct
 	public static function execute(array $data): Product
 	{
 		return DB::transaction(function () use ($data): Product {
-			$product = Product::create(Arr::only($data, ['category_id', 'name', 'description', 'is_active']));
+			$product = Product::create(Arr::only($data, ['category_id', 'name', 'description', 'position', 'is_active']));
 
 			$variant = $product->variants()->create([
 				'name'      => 'Default',

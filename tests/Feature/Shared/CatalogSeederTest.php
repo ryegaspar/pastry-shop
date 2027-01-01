@@ -27,13 +27,13 @@ function seededPrices(string $product): array
 		->all();
 }
 
-test('every category is seeded with its products', function (): void {
-	expect(Category::query()->withCount('products')->orderBy('id')->pluck('products_count', 'name')->all())->toBe([
+test('every category is seeded with its products, in menu order', function (): void {
+	expect(Category::query()->withCount('products')->orderBy('position')->pluck('products_count', 'name')->all())->toBe([
 		'Focaccia'        => 29,
+		'Antipasto'       => 1,
 		'Bomboloni'       => 5,
 		'Italian Muffins' => 7,
 		'Croissants'      => 0,
-		'Antipasto'       => 1,
 	]);
 });
 

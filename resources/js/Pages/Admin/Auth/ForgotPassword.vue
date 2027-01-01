@@ -32,7 +32,7 @@ function submit(): void {
 <template>
 	<Head title="Forgot password" />
 
-	<AuthenticationCard>
+	<AuthenticationCard full-screen>
 		<template #title>
 			Forgot your password?
 		</template>

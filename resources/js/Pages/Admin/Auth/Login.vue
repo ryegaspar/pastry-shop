@@ -62,7 +62,7 @@ function signInAs(email: string | null): void {
 <template>
 	<Head title="Sign in" />
 
-	<AuthenticationCard>
+	<AuthenticationCard full-screen>
 		<template #title>
 			Sign in
 		</template>

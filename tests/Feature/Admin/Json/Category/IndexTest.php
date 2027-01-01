@@ -41,6 +41,16 @@ test('categories created in the same second are listed newest first', function (
 		->assertJsonPath('data.*.name', ['Focaccia', 'Antipasto', 'Muffins']);
 });
 
+test('categories can be listed in menu order, the older one first when two share a position', function (): void {
+	Category::query()->whereIn('name', ['Muffins', 'Antipasto'])->update(['position' => 2]);
+	Category::query()->where('name', 'Focaccia')->update(['position' => 1]);
+
+	actingAsAdmin()
+		->getJson(route('admin.categories.index', ['sort' => 'position']))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Focaccia', 'Muffins', 'Antipasto']);
+});
+
 test('categories can be searched by name', function (): void {
 	actingAsAdmin()
 		->getJson(route('admin.categories.index', ['filter' => ['search' => 'foc']]))

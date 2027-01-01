@@ -36,6 +36,7 @@ const form = useForm<{
 	category_id: number | null
 	name: string
 	description: string | null
+	position: number | null
 	is_active: boolean
 	image: File | null
 	/** In dollars here, sent in cents. */
@@ -44,6 +45,7 @@ const form = useForm<{
 	category_id: null,
 	name: '',
 	description: null,
+	position: null,
 	is_active: true,
 	image: null,
 	amount: null
@@ -157,6 +159,21 @@ function closeModal() {
 					/>
 					<InputError class="mt-1"
 								:message="form.errors.description"
+					/>
+				</div>
+				<div>
+					<InputLabel for="position"
+								value="Position"
+					/>
+					<NumberInput v-model="form.position"
+								 input-id="position"
+								 class="mt-1 w-full"
+								 :min="1"
+								 :use-grouping="false"
+					/>
+					<p class="mt-1 text-sm text-muted-color">Where it goes in its category. Leave blank to put it last.</p>
+					<InputError class="mt-1"
+								:message="form.errors.position"
 					/>
 				</div>
 				<div>

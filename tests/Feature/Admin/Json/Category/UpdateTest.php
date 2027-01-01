@@ -76,3 +76,33 @@ test('an updated category still reports its products', function (): void {
 		->assertJsonPath('data.products_count', 1)
 		->assertJsonPath('data.canDelete', false);
 });
+
+test('an admin moves a category to another position', function (): void {
+	$category = Category::factory()->create(['name' => 'Focaccia', 'position' => 1]);
+
+	actingAsAdmin()
+		->putJson(route('admin.categories.update', $category), [
+			'name'      => 'Focaccia',
+			'position'  => 4,
+			'is_active' => true,
+		])
+		->assertOk()
+		->assertJsonPath('data.position', 4);
+
+	expect($category->refresh()->position)->toBe(4);
+});
+
+test('a category position cannot be cleared', function (): void {
+	$category = Category::factory()->create(['name' => 'Focaccia', 'position' => 1]);
+
+	actingAsAdmin()
+		->putJson(route('admin.categories.update', $category), [
+			'name'      => 'Focaccia',
+			'position'  => null,
+			'is_active' => true,
+		])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('position');
+
+	expect($category->refresh()->position)->toBe(1);
+});

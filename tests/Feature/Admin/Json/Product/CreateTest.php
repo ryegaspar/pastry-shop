@@ -180,3 +180,29 @@ test('a product image that cannot be opened is refused', function (UploadedFile 
 	'a png cut off halfway' => fn() => truncatedPng(),
 	'an animated webp'      => fn() => animatedWebp(),
 ]);
+
+test('a product created without a position goes last in its own category', function (): void {
+	$focaccia = Category::factory()->create(['name' => 'Focaccia']);
+	$antipasto = Category::factory()->create(['name' => 'Antipasto']);
+	Product::factory()->for($focaccia)->create(['position' => 4]);
+
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams(['category_id' => $focaccia->id]))
+		->assertCreated()
+		->assertJsonPath('data.position', 5);
+
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams([
+			'category_id' => $antipasto->id,
+			'name'        => 'Antipasto Board',
+		]))
+		->assertCreated()
+		->assertJsonPath('data.position', 1);
+});
+
+test('a product keeps the position it is created with', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.products.store'), validProductParams(['position' => 3]))
+		->assertCreated()
+		->assertJsonPath('data.position', 3);
+});

@@ -10,11 +10,32 @@
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 
+/* Self-hosted fonts. `opsz` lets Bodoni Moda's thin strokes thicken at small sizes. */
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/instrument-sans';
+
 /* See app.css: imported into `base` because publicApp.ts sets `autoAddCss = false`. */
 @import '@fortawesome/fontawesome-svg-core/styles.css' layer(base);
 
 /* `dark:` follows the `.app-dark` class on <html> (PrimeVue's darkModeSelector), not the OS. */
 @custom-variant dark (&:where(.app-dark, .app-dark *));
+
+/* Instrument Sans for all text, and `font-display` (Bodoni Moda) for headings only. */
+@theme {
+	--font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Bodoni Moda Variable', Didot, Georgia, serif;
+
+	/* The header, footer and demo strip: the same black and gold in both colour modes. */
+	--color-shop-black: #12100d;
+	--color-shop-gold: #e6bb45;
+}
+
+/* Re-colours the grey text buttons for a black background. */
+@utility on-black {
+	--p-button-text-secondary-color: #cdc9bf;
+	--p-button-text-secondary-hover-background: #282622;
+	--p-button-text-secondary-active-background: #393731;
+}
 
 @layer base {
 	body {
@@ -22,7 +43,8 @@
 		color: var(--p-text-color);
 	}
 
+	/* One step lighter than black, so the black header and footer stand apart from the page. */
 	.app-dark body {
-		background: var(--p-surface-950);
+		background: var(--p-surface-900);
 	}
 }

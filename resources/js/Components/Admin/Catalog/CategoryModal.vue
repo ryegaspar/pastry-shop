@@ -8,6 +8,7 @@ import Dialog from 'primevue/dialog'
 import InputError from '@/Components/Form/InputError.vue'
 import InputLabel from '@/Components/Form/InputLabel.vue'
 import InputText from 'primevue/inputtext'
+import NumberInput from '@/Components/Form/NumberInput.vue'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { ref } from 'vue'
@@ -32,10 +33,12 @@ const emit = defineEmits<{
 const form = useForm<{
 	name: string
 	description: string | null
+	position: number | null
 	is_active: boolean
 }>({
 	name: '',
 	description: null,
+	position: null,
 	is_active: true
 })
 
@@ -73,6 +76,7 @@ function showModal(category: Category | null = null) {
 		form.setInitialData({
 			name: category.name,
 			description: category.description,
+			position: category.position,
 			is_active: category.is_active
 		})
 	}
@@ -131,6 +135,26 @@ function closeModal() {
 					/>
 					<InputError class="mt-1"
 								:message="form.errors.description"
+					/>
+				</div>
+				<div>
+					<InputLabel for="position"
+								value="Position"
+								:required="editingId !== null"
+					/>
+					<NumberInput v-model="form.position"
+								 input-id="position"
+								 class="mt-1 w-full"
+								 :min="1"
+								 :use-grouping="false"
+					/>
+					<p v-if="editingId === null"
+					   class="mt-1 text-sm text-muted-color"
+					>
+						Where it goes on the menu. Leave blank to put it last.
+					</p>
+					<InputError class="mt-1"
+								:message="form.errors.position"
 					/>
 				</div>
 				<div>

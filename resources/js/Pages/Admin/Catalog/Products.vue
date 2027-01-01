@@ -47,7 +47,7 @@ function rowIndexOf(id: number): number {
 	return dtData.value.findIndex(row => row.id === id)
 }
 
-/** ProductIndexQuery allows sorting on `name` and `created_at`. */
+/** ProductIndexQuery allows sorting on `name`, `created_at` and `position`. */
 const sortOptions: SortOption[] = [
 	{
 		label: 'Name (A–Z)',
@@ -56,6 +56,10 @@ const sortOptions: SortOption[] = [
 	{
 		label: 'Name (Z–A)',
 		value: '-name'
+	},
+	{
+		label: 'Menu order',
+		value: 'position'
 	},
 	{
 		label: 'Newest first',
@@ -205,7 +209,10 @@ function rowActions(item: Product): RowAction[] {
 										 :value="item.is_active ? 'Available' : 'Unavailable'"
 									/>
 								</div>
-								<span class="text-sm text-muted-color">{{ item.category.name }}</span>
+								<div class="flex flex-wrap items-center gap-x-3">
+									<span class="text-sm text-muted-color">{{ item.category.name }}</span>
+									<span class="text-sm text-muted-color">Position {{ item.position }}</span>
+								</div>
 							</div>
 						</div>
 						<span class="shrink-0 text-lg font-semibold">{{ toPriceRangeFromCents(item.price) }}</span>

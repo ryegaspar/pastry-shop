@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Shared\Models;
 
 use Database\Factories\ProductFactory;
+use Domain\Shared\Traits\HasPosition;
 use Domain\Shared\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +26,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property int $position its place within its category, lowest first
  * @property bool $is_active
  */
 #[UseFactory(ProductFactory::class)]
@@ -31,6 +34,7 @@ class Product extends Model implements HasMedia
 {
 	/** @use HasFactory<ProductFactory> */
 	use HasFactory;
+	use HasPosition;
 	use HasSlug;
 	use InteractsWithMedia;
 
@@ -41,6 +45,7 @@ class Product extends Model implements HasMedia
 		'category_id',
 		'name',
 		'description',
+		'position',
 		'is_active',
 	];
 
@@ -50,6 +55,7 @@ class Product extends Model implements HasMedia
 	protected function casts(): array
 	{
 		return [
+			'position'  => 'integer',
 			'is_active' => 'boolean',
 		];
 	}
@@ -70,6 +76,11 @@ class Product extends Model implements HasMedia
 		$this->addMediaConversion('preview')
 			->fit(Fit::Crop, 300, 300)
 			->format('webp');
+
+		// Keeps the public menu's photos small enough to load quickly.
+		$this->addMediaConversion('menu')
+			->fit(Fit::Max, 1600, 1600)
+			->format('webp');
 	}
 
 	/**
@@ -86,5 +97,15 @@ class Product extends Model implements HasMedia
 	public function variants(): HasMany
 	{
 		return $this->hasMany(Variant::class);
+	}
+
+	/**
+	 * A product is ordered among the products of its own category.
+	 *
+	 * @return Builder<static>
+	 */
+	protected function positionSiblings(): Builder
+	{
+		return static::query()->where('category_id', $this->category_id);
 	}
 }

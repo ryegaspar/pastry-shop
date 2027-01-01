@@ -25,6 +25,13 @@ class CatalogSeeder extends Seeder
 
 	private const string FRUIT_PRESERVES = 'Apricot, blueberry, cherry, raspberry, strawberry or sweet orange';
 
+	/** Category name => its introduction on the menu. */
+	private const array INTRODUCTIONS = [
+		'Focaccia'        => 'Roman-style: thin and golden, crisp outside and airy inside, baked with plenty of extra-virgin olive oil.',
+		'Bomboloni'       => 'Soft Italian doughnuts, dusted with sugar and filled to order.',
+		'Italian Muffins' => 'Light and fluffy like panettone, with a hint of citrus.',
+	];
+
 	/** Product name => its photo in `demo/images/`. */
 	private const array PHOTOS = [
 		'Romana Focaccia'                         => 'romana-focaccia.jpg',
@@ -43,12 +50,13 @@ class CatalogSeeder extends Seeder
 	public function run(): void
 	{
 		DB::transaction(function (): void {
+			// In menu order: each category is positioned after the one before it.
 			collect([
 				'Focaccia'        => $this->focaccia(),
+				'Antipasto'       => $this->antipasto(),
 				'Bomboloni'       => $this->bomboloni(),
 				'Italian Muffins' => $this->italianMuffins(),
 				'Croissants'      => [],
-				'Antipasto'       => $this->antipasto(),
 			])->each(fn(array $products, string $name) => $this->createCategory($name, $products));
 		});
 	}
@@ -58,7 +66,11 @@ class CatalogSeeder extends Seeder
 	 */
 	private function createCategory(string $name, array $products): void
 	{
-		$category = Category::create(['name' => $name, 'is_active' => true]);
+		$category = Category::create([
+			'name'        => $name,
+			'description' => self::INTRODUCTIONS[$name] ?? null,
+			'is_active'   => true,
+		]);
 
 		collect($products)->each(function (array $details, string $name) use ($category): void {
 			[$description, $variants] = $details;
