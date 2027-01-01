@@ -26,7 +26,10 @@ const introduction = computed(() => [
 	size.value && 'Pick a size, then any flavour.',
 ].filter(Boolean).join(' '))
 
-/** The prices to show beside a flavour: none when it costs the chosen size's usual price. */
+/**
+ * The prices to show beside a flavour: none when it costs the chosen size's usual price and comes in
+ * nothing beyond the picker's sizes.
+ */
 function ownPrices(product: MenuProduct): Pick<MenuVariant, 'name' | 'price'>[] {
 	const variant = product.variants.find(item => item.name === size.value?.name)
 
@@ -37,6 +40,16 @@ function ownPrices(product: MenuProduct): Pick<MenuVariant, 'name' | 'price'>[] 
 			name: name === 'Default' ? '' : name,
 			price,
 		}))
+	}
+
+	// What only some flavours come in, such as a box of 6
+	const extras = product.variants.filter(item => item.name !== 'Default'
+		&& !sizes.value.some(option => option.name === item.name))
+
+	if (extras.length) {
+		return [
+			variant, ...extras
+		]
 	}
 
 	return variant.price === size.value?.price

@@ -16,7 +16,8 @@ trait HasPosition
 	public static function bootHasPosition(): void
 	{
 		static::creating(function (Model $model): void {
-			$model->position ??= (int) $model->positionSiblings()->max('position') + 1;
+			// Stops at 9999, the highest position the admin forms accept.
+			$model->position ??= min((int) $model->positionSiblings()->max('position') + 1, 9999);
 		});
 	}
 

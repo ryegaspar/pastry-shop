@@ -38,7 +38,7 @@ const isSoldInOneForm = (variants: MenuVariant[]) => variants.length === 1 && va
 					:key="index"
 					class="flex items-baseline justify-end gap-2"
 				>
-					<span>{{ variant.name }}</span>
+					<span v-if="variant.name !== 'Default'">{{ variant.name }}</span>
 					<span v-if="variant.description"
 						  class="text-sm text-muted-color"
 					>

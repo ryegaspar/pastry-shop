@@ -91,6 +91,15 @@ test('the first category created without a position gets position 1', function (
 		->assertJsonPath('data.position', 1);
 });
 
+test('a category created without a position stays within the highest position the forms accept', function (): void {
+	Category::factory()->create(['position' => 9999]);
+
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'is_active' => true])
+		->assertCreated()
+		->assertJsonPath('data.position', 9999);
+});
+
 test('a category keeps the position it is created with', function (): void {
 	actingAsAdmin()
 		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'position' => 3, 'is_active' => true])
