@@ -39,7 +39,8 @@ const shop = computed(() => page.props.shop)
 					   :id="section.key"
 					   :key="section.key"
 					   :section="section"
-					   class="scroll-mt-14"
+					   tabindex="-1"
+					   class="scroll-mt-14 outline-none"
 			/>
 			<PreOrderBand />
 		</template>

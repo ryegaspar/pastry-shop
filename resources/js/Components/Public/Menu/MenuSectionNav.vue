@@ -1,8 +1,28 @@
 <script setup lang="ts">
 import type { MenuSection } from '@/types/menu'
+import { router } from '@inertiajs/vue3'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 /** Links to each menu section, in a bar that stays at the top while the page scrolls. */
 defineProps<{ sections: MenuSection[] }>()
+
+const reducedMotion = usePreferredReducedMotion()
+
+/** Glides to the section, or jumps straight there for visitors who prefer reduced motion. */
+const scrollToSection = (key: string) => {
+	const section = document.getElementById(key)
+
+	section?.scrollIntoView({ behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth' })
+	// Moves keyboard focus along, so Tab continues from the section
+	section?.focus({ preventScroll: true })
+
+	// Updates the address through Inertia, which would otherwise cut the animation short
+	router.replace({
+		url: `${window.location.pathname}${window.location.search}#${key}`,
+		preserveScroll: true,
+		preserveState: true,
+	})
+}
 </script>
 
 <template>
@@ -14,6 +34,7 @@ defineProps<{ sections: MenuSection[] }>()
 			   :key="section.key"
 			   :href="`#${section.key}`"
 			   class="py-4 font-semibold whitespace-nowrap hover:text-primary"
+			   @click.exact.prevent="scrollToSection(section.key)"
 			>
 				{{ section.name }}
 			</a>
