@@ -22,7 +22,8 @@
 		color: var(--p-text-color);
 	}
 
+	/* One step lighter than black, so the black header and footer stand apart from the page. */
 	.app-dark body {
-		background: var(--p-surface-950);
+		background: var(--p-surface-900);
 	}
 }

@@ -5,6 +5,7 @@ import {
 import {
 	home, login, logout, register
 } from '@/routes/public'
+import ColorModeMenu from '@/Components/Public/ColorModeMenu.vue'
 import Toast from 'primevue/toast'
 import { computed } from 'vue'
 
@@ -46,6 +47,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel'
 							Register
 						</Link>
 					</template>
+					<ColorModeMenu />
 				</div>
 			</nav>
 		</header>
