@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Public\Web\HomeController;
+use App\Http\Controllers\Public\Web\MenuController;
 use App\Http\Middleware\PreventSearchIndexing;
 use Domain\Shared\Models\Category;
 use Domain\Shared\Models\Product;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Route;
  * `->name('public.')`, with EnforceCrawlPolicy and PreventSearchIndexing on the whole group.
  *
  * Every page here is unindexed until it opts in: a page meant for search results drops the
- * noindex header with `->withoutMiddleware(PreventSearchIndexing::class)`, as the home page does.
+ * noindex header with `->withoutMiddleware(PreventSearchIndexing::class)`, as Home and Menu do.
  * Sign-in and the account pages keep it. EnforceCrawlPolicy still blocks everything before launch.
  */
 
@@ -23,6 +24,10 @@ require __DIR__ . '/public_fortify.php';
 Route::get('/', HomeController::class)
 	->withoutMiddleware(PreventSearchIndexing::class)
 	->name('home');
+
+Route::get('menu', MenuController::class)
+	->withoutMiddleware(PreventSearchIndexing::class)
+	->name('menu');
 
 // PROTOTYPE, delete once a design is picked: Home and Menu designs to compare, switched by `?variant=`.
 if (app()->isLocal()) {

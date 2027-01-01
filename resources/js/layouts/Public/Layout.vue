@@ -3,7 +3,7 @@ import {
 	Link, router, usePage
 } from '@inertiajs/vue3'
 import {
-	home, logout
+	home, logout, menu
 } from '@/routes/public'
 import ColorModeMenu from '@/Components/Public/ColorModeMenu.vue'
 import Logo from '@/Components/Public/Logo.vue'
@@ -38,6 +38,11 @@ const shop = computed(() => page.props.shop)
 					<span class="font-display text-xl font-medium whitespace-nowrap">{{ shop.name }}</span>
 				</Link>
 				<div class="ml-auto flex min-w-0 items-center gap-4">
+					<Link :href="menu.url()"
+						  class="hover:text-shop-gold"
+					>
+						Menu
+					</Link>
 					<template v-if="customer">
 						<span class="max-w-40 truncate text-surface-300">{{ customer.name }}</span>
 						<button type="button"

@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import {
+	Head, usePage
+} from '@inertiajs/vue3'
+import type { Component } from 'vue'
+import FocacciaSection from '@/Components/Public/Menu/FocacciaSection.vue'
+import MenuListSection from '@/Components/Public/Menu/MenuListSection.vue'
+import type { MenuSection } from '@/types/menu'
+import MenuSectionNav from '@/Components/Public/Menu/MenuSectionNav.vue'
+import { computed } from 'vue'
+
+defineProps<{ sections: MenuSection[] }>()
+
+/* Layouts without a component of their own use the plain list. */
+const layouts: Partial<Record<MenuSection['layout'], Component>> = { sizes: FocacciaSection }
+
+const page = usePage()
+const shop = computed(() => page.props.shop)
+</script>
+
+<template>
+	<Head title="Menu" />
+
+	<div>
+		<h1 class="sr-only">
+			Menu
+		</h1>
+		<template v-if="sections.length">
+			<MenuSectionNav :sections="sections" />
+			<component :is="layouts[section.layout] ?? MenuListSection"
+					   v-for="section in sections"
+					   :id="section.key"
+					   :key="section.key"
+					   :section="section"
+					   class="scroll-mt-14"
+			/>
+		</template>
+		<div v-else
+			 class="mx-auto max-w-7xl px-5 py-20 text-lg sm:px-8"
+		>
+			<p>The menu is being updated. Please call us to order.</p>
+			<p class="mt-2 text-2xl font-semibold">
+				{{ shop.phone }}
+			</p>
+		</div>
+	</div>
+</template>
