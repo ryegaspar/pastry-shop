@@ -46,11 +46,13 @@ const groups = computed(() => props.section.categories.map(category => ({
 					>
 						<img :src="product.image_url ?? ''"
 							 :alt="product.name"
+							 loading="lazy"
 							 class="absolute inset-0 size-full rounded-lg object-cover"
 						>
 					</div>
 				</div>
 				<MenuPriceList :products="category.products"
+							   :heading="category.name === section.name ? 'h3' : 'h4'"
 							   class="self-start"
 				/>
 			</div>

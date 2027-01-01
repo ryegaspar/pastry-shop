@@ -5,7 +5,11 @@ import type {
 import { toCurrencyFromCents } from '@/Helpers/Helpers'
 
 /** Products as rows of name, description and price, with a line per variant when sold in several. */
-defineProps<{ products: MenuProduct[] }>()
+defineProps<{
+	products: MenuProduct[]
+	/** The product names' heading level: one below the heading above the list. */
+	heading: 'h3' | 'h4'
+}>()
 
 const isSoldInOneForm = (variants: MenuVariant[]) => variants.length === 1 && variants[0]?.name === 'Default'
 </script>
@@ -17,9 +21,11 @@ const isSoldInOneForm = (variants: MenuVariant[]) => variants.length === 1 && va
 			class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-surface py-3.5"
 		>
 			<div class="min-w-0 flex-1 basis-48">
-				<h4 class="font-semibold">
+				<component :is="heading"
+						   class="font-semibold"
+				>
 					{{ product.short_name }}
-				</h4>
+				</component>
 				<p v-if="product.description"
 				   class="text-sm text-muted-color"
 				>

@@ -15,17 +15,13 @@ defineProps<{ section: MenuSection }>()
 			 :key="category.id"
 			 class="mt-8"
 		>
-			<h3 v-if="category.name !== section.name"
-				class="font-display text-3xl font-medium"
-			>
-				{{ category.name }}
-			</h3>
 			<p v-if="category.description"
 			   class="mt-1 max-w-[60ch] text-lg text-muted-color"
 			>
 				{{ category.description }}
 			</p>
 			<MenuPriceList :products="category.products"
+						   heading="h3"
 						   class="mt-6"
 			/>
 		</div>

@@ -76,6 +76,11 @@ class Product extends Model implements HasMedia
 		$this->addMediaConversion('preview')
 			->fit(Fit::Crop, 300, 300)
 			->format('webp');
+
+		// Keeps the public menu's photos small enough to load quickly.
+		$this->addMediaConversion('menu')
+			->fit(Fit::Max, 1600, 1600)
+			->format('webp');
 	}
 
 	/**

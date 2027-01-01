@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Database\Factories\ProductFactory;
 use Domain\Public\Support\MenuSections;
+use Domain\Shared\Actions\AttachImages;
 use Domain\Shared\Models\Category;
 use Domain\Shared\Models\Price;
 use Domain\Shared\Models\Product;
 use Domain\Shared\Models\Variant;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Creates a Focaccia category with one product per entry, and returns its menu section.
@@ -133,6 +136,30 @@ test('a short name drops the category name from the end', function (string $cate
 	'not at the end'        => ['Focaccia', 'Focaccia alla Barese', 'Focaccia alla Barese'],
 	'nothing would be left' => ['Focaccia', 'Focaccia', 'Focaccia'],
 ]);
+
+test('a large photo is sent in a smaller size', function (): void {
+	Storage::fake('public');
+	$image = AttachImages::replace(
+		Product::factory()->create(),
+		UploadedFile::fake()->image('margherita.jpg', 2000, 1000),
+		'image',
+	);
+
+	expect(MenuSections::get()[0]['categories'][0]['products'][0]['image_url'])->toBe($image->getUrl('menu'))
+		->and(array_slice(getimagesize($image->getPath('menu')), 0, 2))->toBe([1600, 800]);
+});
+
+test('a photo stored without its menu size is sent as the original', function (): void {
+	Storage::fake('public');
+	$image = AttachImages::replace(
+		Product::factory()->create(),
+		UploadedFile::fake()->image('margherita.jpg'),
+		'image',
+	);
+	$image->update(['generated_conversions' => ['preview' => true]]);
+
+	expect(MenuSections::get()[0]['categories'][0]['products'][0]['image_url'])->toBe($image->getUrl());
+});
 
 test('a size shows the price most flavours have, cheapest size first', function (): void {
 	$section = focacciaSection([

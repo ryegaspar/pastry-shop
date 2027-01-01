@@ -23,11 +23,15 @@ const products = computed(() => props.section.categories.flatMap(category => cat
 			 :key="product.id"
 			 :class="{ 'grid lg:grid-cols-2': product.image_url }"
 		>
-			<img v-if="product.image_url"
-				 :src="product.image_url"
-				 :alt="product.name"
-				 class="h-80 w-full object-cover lg:h-full lg:min-h-130"
+			<div v-if="product.image_url"
+				 class="relative h-80 lg:h-auto lg:min-h-130"
 			>
+				<img :src="product.image_url"
+					 :alt="product.name"
+					 loading="lazy"
+					 class="absolute inset-0 size-full object-cover"
+				>
+			</div>
 			<div class="px-5 py-14 sm:px-8"
 				 :class="product.image_url ? 'self-center lg:max-w-3xl lg:px-16' : 'mx-auto max-w-7xl'"
 			>

@@ -23,6 +23,6 @@ return [
 		['days' => 'Saturday and Sunday', 'open' => '8 am – 2 pm'],
 	],
 
-	// Shows the "Design demo" strip on every public page. On unless SHOP_DEMO turns it off.
-	'is_demo'    => env('SHOP_DEMO', true),
+	// Shows the "Design demo" strip on every public page. Off unless SHOP_DEMO turns it on.
+	'is_demo'    => (bool)env('SHOP_DEMO', false),
 ];

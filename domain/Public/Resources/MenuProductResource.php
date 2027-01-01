@@ -35,7 +35,7 @@ class MenuProductResource extends JsonResource
 			'name'        => $this->name,
 			'short_name'  => $this->shortName(),
 			'description' => $this->description,
-			'image_url'   => $this->getFirstMediaUrl('image') ?: null,
+			'image_url'   => $this->getFirstMedia('image')?->getAvailableUrl(['menu']),
 			'variants'    => $this->variants
 				->map(fn(Variant $variant): array => [
 					'name'        => $variant->name,
