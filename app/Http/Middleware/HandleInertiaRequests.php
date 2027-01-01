@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
 			'auth' => [
 				'customer' => fn(): ?array => $request->user('web')?->only(['id', 'name', 'email', 'email_verified_at']),
 			],
+			'shop' => config('shop'),
 		];
 	}
 }

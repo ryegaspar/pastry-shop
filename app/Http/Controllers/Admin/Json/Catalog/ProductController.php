@@ -42,7 +42,7 @@ class ProductController extends Controller
 	public function update(UpdateProductRequest $request, Product $product): JsonResponse
 	{
 		DB::transaction(function () use ($request, $product): void {
-			$product->update($request->safe()->only(['category_id', 'name', 'description', 'is_active']));
+			$product->update($request->safe()->only(['category_id', 'name', 'description', 'position', 'is_active']));
 
 			if ($request->hasFile('image')) {
 				AttachImages::replace($product, $request->file('image'), 'image');

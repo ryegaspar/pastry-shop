@@ -89,6 +89,19 @@ test('products created in the same second are listed newest first', function ():
 		->assertJsonPath('data.*.name', ['Rosemary', 'Margherita', 'Nutella']);
 });
 
+test('products can be listed in menu order, category by category', function (): void {
+	$antipasto = Category::factory()->create(['name' => 'Antipasto', 'position' => 2]);
+	$focaccia = Category::factory()->create(['name' => 'Focaccia', 'position' => 1]);
+	Product::factory()->for($antipasto)->create(['name' => 'Board', 'position' => 1]);
+	Product::factory()->for($focaccia)->create(['name' => 'Sage', 'position' => 2]);
+	Product::factory()->for($focaccia)->create(['name' => 'Romana', 'position' => 1]);
+
+	actingAsAdmin()
+		->getJson(route('admin.products.index', ['sort' => 'position']))
+		->assertOk()
+		->assertJsonPath('data.*.name', ['Romana', 'Sage', 'Board']);
+});
+
 test('products can be filtered by category', function (): void {
 	$focaccia = Category::factory()->create(['name' => 'Focaccia']);
 	Product::factory()->for($focaccia)->create(['name' => 'Margherita']);

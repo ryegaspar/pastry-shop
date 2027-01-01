@@ -20,6 +20,7 @@ class StoreProductRequest extends FormRequest
 			'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
 			'name'        => ['required', 'string', 'max:150', Rule::unique('products', 'name')],
 			'description' => ['nullable', 'string', 'max:2000'],
+			'position'    => ['nullable', 'integer', 'between:1,9999'],
 			'is_active'   => ['required', 'boolean'],
 			'image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
 			'amount'      => ['required', 'integer', 'min:1', new MaxPriceAmount()],

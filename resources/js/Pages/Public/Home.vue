@@ -5,7 +5,7 @@ import { Head } from '@inertiajs/vue3'
 <template>
 	<Head title="Home" />
 
-	<h1 class="text-3xl font-semibold">
+	<h1 class="mx-auto max-w-7xl px-5 py-8 text-3xl font-semibold sm:px-8">
 		Welcome
 	</h1>
 </template>

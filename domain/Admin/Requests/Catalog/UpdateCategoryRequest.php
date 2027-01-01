@@ -22,6 +22,7 @@ class UpdateCategoryRequest extends FormRequest
 		return [
 			'name'        => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($category)],
 			'description' => ['nullable', 'string', 'max:1000'],
+			'position'    => ['sometimes', 'required', 'integer', 'between:1,9999'],
 			'is_active'   => ['required', 'boolean'],
 		];
 	}

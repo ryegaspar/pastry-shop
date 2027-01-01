@@ -71,3 +71,38 @@ test('a category description is at most 1000 characters', function (): void {
 		->assertUnprocessable()
 		->assertJsonValidationErrors('description');
 });
+
+test('a category created without a position goes last', function (): void {
+	Category::factory()->create(['position' => 1]);
+	Category::factory()->create(['position' => 5]);
+
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'is_active' => true])
+		->assertCreated()
+		->assertJsonPath('data.position', 6);
+
+	expect(Category::firstWhere('name', 'Focaccia')->position)->toBe(6);
+});
+
+test('the first category created without a position gets position 1', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'is_active' => true])
+		->assertCreated()
+		->assertJsonPath('data.position', 1);
+});
+
+test('a category keeps the position it is created with', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'position' => 3, 'is_active' => true])
+		->assertCreated()
+		->assertJsonPath('data.position', 3);
+});
+
+test('a category position starts at 1', function (): void {
+	actingAsAdmin()
+		->postJson(route('admin.categories.store'), ['name' => 'Focaccia', 'position' => 0, 'is_active' => true])
+		->assertUnprocessable()
+		->assertJsonValidationErrors('position');
+
+	assertDatabaseCount('categories', 0);
+});

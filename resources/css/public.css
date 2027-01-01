@@ -24,6 +24,17 @@
 @theme {
 	--font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-display: 'Bodoni Moda Variable', Didot, Georgia, serif;
+
+	/* The header, footer and demo strip: the same black and gold in both colour modes. */
+	--color-shop-black: #12100d;
+	--color-shop-gold: #e6bb45;
+}
+
+/* Re-colours the grey text buttons for a black background. */
+@utility on-black {
+	--p-button-text-secondary-color: #cdc9bf;
+	--p-button-text-secondary-hover-background: #282622;
+	--p-button-text-secondary-active-background: #393731;
 }
 
 @layer base {

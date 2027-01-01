@@ -25,6 +25,7 @@ function validProductUpdateParams(Product $product, array $overrides = []): arra
 		'category_id' => $product->category_id,
 		'name'        => $product->name,
 		'description' => $product->description,
+		'position'    => $product->position,
 		'is_active'   => $product->is_active,
 		...$overrides,
 	];
@@ -181,4 +182,42 @@ test('a product cannot take another product\'s name', function (): void {
 		->assertOnlyJsonValidationErrors('name');
 
 	expect($romana->refresh()->name)->toBe('Romana');
+});
+
+test('an admin moves a product to another position', function (): void {
+	$product = Product::factory()->create(['position' => 1]);
+
+	actingAsAdmin()
+		->putJson(route('admin.products.update', $product), validProductUpdateParams($product, ['position' => 7]))
+		->assertOk()
+		->assertJsonPath('data.position', 7);
+
+	expect($product->refresh()->position)->toBe(7);
+});
+
+test('a product keeps its position when it moves to another category', function (): void {
+	$product = Product::factory()->create(['position' => 3]);
+	$antipasto = Category::factory()->create(['name' => 'Antipasto']);
+
+	actingAsAdmin()
+		->putJson(route('admin.products.update', $product), validProductUpdateParams($product, [
+			'category_id' => $antipasto->id,
+			'position'    => 3,
+		]))
+		->assertOk()
+		->assertJsonPath('data.category.id', $antipasto->id)
+		->assertJsonPath('data.position', 3);
+
+	expect($product->refresh()->position)->toBe(3);
+});
+
+test('a product position cannot be cleared', function (): void {
+	$product = Product::factory()->create(['position' => 1]);
+
+	actingAsAdmin()
+		->putJson(route('admin.products.update', $product), validProductUpdateParams($product, ['position' => null]))
+		->assertUnprocessable()
+		->assertOnlyJsonValidationErrors('position');
+
+	expect($product->refresh()->position)->toBe(1);
 });

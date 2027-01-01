@@ -8,6 +8,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
         {{-- System mode: follow the OS, decided before first paint so the page never flashes the wrong scheme. --}}
         @if ($colorMode === 'system')

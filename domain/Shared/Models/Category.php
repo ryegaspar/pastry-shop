@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Shared\Models;
 
 use Database\Factories\CategoryFactory;
+use Domain\Shared\Traits\HasPosition;
 use Domain\Shared\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property int $position its place on the menu, lowest first
  * @property bool $is_active
  * @property-read int|null $products_count set by `withCount('products')` or `loadCount('products')`
  */
@@ -26,6 +28,7 @@ class Category extends Model
 {
 	/** @use HasFactory<CategoryFactory> */
 	use HasFactory;
+	use HasPosition;
 	use HasSlug;
 
 	/**
@@ -34,6 +37,7 @@ class Category extends Model
 	protected $fillable = [
 		'name',
 		'description',
+		'position',
 		'is_active',
 	];
 
@@ -43,6 +47,7 @@ class Category extends Model
 	protected function casts(): array
 	{
 		return [
+			'position'  => 'integer',
 			'is_active' => 'boolean',
 		];
 	}
